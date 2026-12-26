@@ -27,8 +27,7 @@ header{background:white;border-bottom:1px solid var(--line)}
 .navbar{height:68px;gap:16px}
 .category{font-size:13px;color:var(--blue);background:#edf3ff;border-radius:6px;font-weight:600;padding:5px 10px}
 .brand b{color:#2550a7;font-weight:650}
-.model,#preview{font-size:11px;white-space:nowrap;padding:3px 6px;border-radius:4px;background:#e8efff;color:#2550a7;font-weight:550}
-.model.r,#preview{color:#974619;background:#fff0df}
+#preview{font-size:11px;white-space:nowrap;padding:3px 6px;border-radius:4px;background:#fff0df;color:#974619;font-weight:550}
 .nested .cellname{padding-left:41px}
 tbody tr.nested td{font-size:13px;color:#495a73;background:#fbfcff}
 tr.sub:not(.leaf) .rowname{font-weight:600}
@@ -239,7 +238,6 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .toggle,.branch{width:19px}
   .sub .cellname{padding-left:6px}
   .nested .cellname{padding-left:12px}
-  .model{font-size:10px;padding:2px 3px}
   .isPreview .tools .asof{display:none}
   .isPreview .navbar{gap:6px}
   #preview{font-size:10px;padding-inline:4px}
@@ -377,7 +375,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   <h2 id="noteTitle">指标口径</h2>
   <dl>
     <dt>资产信号</dt>
-    <dd>未标注的资产使用动量。标注“合成”的资产按动量与反转等权合并，标注“反转”的只使用反转模型。展开资产可查看各分项，点击行可查看计算方式。</dd>
+    <dd>总表显示各资产的总信号。点击资产左侧的箭头查看分项，点击资产或信号名称查看计算方式和历史走势。</dd>
     <dt>信号与日变动</dt>
     <dd>百分比表示目标仓位。高于 50% 为偏多，低于 50% 为偏空，50% 为中性。偏空表示低于半仓。日变动为最近两个有效信号之差，单位是百分点。个别信号日期早于总表时会单独标注。</dd>
     <dt>历史表现</dt>
@@ -642,7 +640,6 @@ window.renderSignalCharts = function(raw,row,period) {
   function rowHTML(a,r,level){
     const kids=children(a,r.key), id=tag(a,r.key), open=kids.length && state.expanded.has(id);
     const label=esc(level===0?a.name:r.name);
-    const mode=level===0 && r.key!=="m" ? '<small class="model '+r.key+'">'+(r.key==="r"?"反转":"合成")+'</small>':"";
     const toggle=kids.length ? `<button class="toggle" aria-expanded="${!!open}" data-toggle="${esc(id)}" aria-label="${open?"收起":"展开"}${label}">${icon("down")}</button>` : '<span class="branch"></span>';
     const w=r.windows[state.years],s=r.signal;
     const warn=r.date===data.date?"":`<span class="dateWarn" title="信号截至 ${r.date}">${r.date.slice(5)}</span>`;
@@ -650,7 +647,7 @@ window.renderSignalCharts = function(raw,row,period) {
     const direction=side(s,.5);
     const info=esc(a.name+" · "+r.name+" · "+r.date);
     return `<tr data-open="${esc(id)}" class="${["parent","sub","sub nested"][level]} ${open?"expanded":""} ${kids.length?"":"leaf"}">
-      <td><div class="cellname">${toggle}<a href="#${esc(id)}" class="rowname" title="${info}" aria-label="查看${info}">${label}</a>${mode}${warn}</div></td>
+      <td><div class="cellname">${toggle}<a href="#${esc(id)}" class="rowname" title="${info}" aria-label="查看${info}">${label}</a>${warn}</div></td>
       <td title="信号日期 ${r.date}"><span class="sig ${direction}"><span class="track"><i style="left:${s>.5?50:50-width}%;width:${width}%"></i></span><span class="value">${pct(s)}</span></span></td>
       <td title="${r.prev || '—'} 至 ${r.date}，单位为百分点"><span class="change ${Math.abs(r.change)<.00005?"neutral":side(r.change)}">${delta(r.change)}</span></td>
       <td><span class="${side(w.ret)}">${pct(w.ret,true)}</span></td>
