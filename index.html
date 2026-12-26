@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Macro Vector</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23101e38%22%2F%3E%3Cpath%20d%3D%22M7%2029%2014%2013%2020%2023%2030%209%22%20stroke%3D%22%23fff%22%20stroke-linejoin%3D%22miter%22%20stroke-width%3D%223.1%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22m16%2030%204-6%204%205%208-11%22%20stroke%3D%22%237ba6ff%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%229%22%20r%3D%224.5%22%20fill%3D%22%23ff903c%22%20stroke%3D%22%23101e38%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--text:#17233a;--muted:#64728a;--line:#e3e8f1;--soft:#f3f6fc;--blue:#2654d4;--short:#225bc9;--long:#cd4044;--orange:#be6818;--brown:#995a23;--hover:#edf3ff;font-family:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--text);background:#f4f6fa;font-size:14px;font-variant-numeric:tabular-nums}
+body,h1,h2,p,dl,dd{margin:0}
+body{padding-bottom:24px}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit;background:none;border:none;padding:0;min-width:0}
+button,a,select{cursor:pointer;touch-action:manipulation}
+button{white-space:nowrap}
+button:focus-visible,a:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button:hover,.link{color:var(--blue)}
+input{outline:0;width:100%}
+input::placeholder{color:#8591a7}
+.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.container{width:94%;max-width:1540px;margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.navbar,.tools,.brand,.tools>*,.heading,.period,.toolbar,.controls,.query,#filters,#filters button,.outline,#moves,.boardFoot,.detailTop,.pickers,.pickers label,.back,.method,.plothead,.plotfoot,.legend,.key,.legend span,#flips{display:flex;align-items:center}
+.navbar{height:68px;gap:16px}
+.category{font-size:13px;color:var(--blue);background:#edf3ff;border-radius:6px;font-weight:600;padding:5px 10px}
+.brand b{color:#2550a7;font-weight:650}
+.model,#preview{font-size:11px;white-space:nowrap;padding:3px 6px;border-radius:4px;background:#e8efff;color:#2550a7;font-weight:550}
+.model.r,#preview{color:#974619;background:#fff0df}
+.nested .cellname{padding-left:41px}
+tbody tr.nested td{font-size:13px;color:#495a73;background:#fbfcff}
+tr.sub:not(.leaf) .rowname{font-weight:600}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.85px;gap:10px;color:#122244;white-space:nowrap}
+.tools{margin-left:auto;gap:20px;font-size:13px;color:var(--muted)}
+.tools>*{gap:6px}
+.asof{border-right:1px solid var(--line);padding-right:20px}
+.asof time{color:#34425b}
+.heading,.detailTop{padding:26px 0 20px;gap:22px}
+h1{font-size:26px;letter-spacing:-.7px;font-weight:700;line-height:1.4}
+#moves{color:var(--muted);font-size:13px;gap:16px;border-left:1px solid #d6dde9;padding-left:20px}
+#moves b{font-size:15px;font-weight:600;margin-left:4px}
+#moves span{white-space:nowrap}
+.period{background:#e6ebf3;padding:3px;border-radius:9px;margin-left:auto;flex:none}
+.period button{border-radius:6px;padding:7px 15px;font-size:13px;color:#54637c;line-height:18px}
+.period button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #223b681a;color:var(--blue);font-weight:650}
+.period button:hover{color:var(--blue)}
+.board{border:1px solid #dee5ef;background:white;border-radius:14px;box-shadow:0 2px 5px #19305705,0 7px 20px #19305703}
+.toolbar,.boardFoot,.plotfoot{justify-content:space-between;gap:12px}
+.toolbar{padding:16px 20px}
+#filters{gap:6px}
+#filters button{gap:8px;padding:8px 13px;border-radius:7px;font-size:13px;font-weight:500;color:#526079}
+#filters button span{font-weight:650;font-size:13px}
+#filters button[aria-pressed=true]{background:#eaf0ff;color:#204fc8;font-weight:650}
+#filters button:hover,.outline:hover,.pickers label:hover{background:#f1f5ff;color:var(--blue)}
+#filters i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.long{color:var(--long)}
+.short{color:var(--short)}
+.neutral{color:#818da1}
+.controls{gap:12px}
+.query,.outline{gap:7px;padding:0 12px;height:34px;border:1px solid #d9e0eb;border-radius:7px;font-size:13px;color:#394964}
+.query{width:190px;color:var(--text)}
+.query svg{color:#8591a7}
+.query:focus-within{border-color:var(--blue)}
+.outline .icon{color:var(--blue);width:16px}
+.tablebox{scrollbar-color:#c4ccdd transparent;scrollbar-width:thin}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;white-space:nowrap;text-align:right}
+th{position:sticky;top:0;z-index:3;background:#f6f8fc;height:43px;color:#5b6982;font-size:12.5px;font-weight:550;border-block:1px solid var(--line)}
+th,td{padding:0 clamp(8px,1.05vw,18px)}
+th button{display:inline-flex;align-items:center;gap:2px;color:inherit;margin-right:-5px;font-weight:inherit}
+th .icon{color:#97a4bb;width:14px}
+th[aria-sort] button,th[aria-sort] .icon{color:var(--blue)}
+th:first-child,td:first-child{text-align:left;padding-left:20px;width:20.5%}
+th:nth-child(2){width:12.5%}
+th:nth-child(3){width:9%}
+th:nth-child(7){width:8.5%}
+th:nth-child(8){width:13%;text-align:center}
+th:last-child,td:last-child{padding:0 14px 0 0;width:36px}
+th:nth-child(9){width:8.6%}
+td{height:52px;border-bottom:1px solid #edf0f6;background:white;font-size:14px;font-weight:500;font-family:"Inter","Segoe UI",Arial,"Microsoft YaHei",sans-serif}
+tr{cursor:pointer}
+td:first-child{font-family:inherit}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.sub td{background:#f8faff;height:45px;font-size:13px}
+tbody tr.expanded td{background:#eff4ff}
+tbody tr.expanded .rowname{color:#2149a6}
+tbody tr:hover td,tbody tr:focus-within td{background:#eaf1ff}
+.cellname{display:flex;gap:10px;align-items:center;min-width:0}
+.toggle,.branch{width:22px;height:22px;display:grid;place-items:center;border-radius:5px;flex:none}
+.toggle{background:#f2f5fb;color:#5f7193}
+.toggle:hover,.toggle[aria-expanded=true]{color:var(--blue);background:#dae6ff}
+.toggle[aria-expanded=false] svg{transform:rotate(-90deg)}
+.branch::after{content:"";width:9px;height:8px;border:solid #bcc9de;border-width:0 0 1.5px 1.5px;transform:translateY(-3px)}
+.sub .cellname{padding-left:20px}
+.rowname{overflow:hidden;text-overflow:ellipsis;font-weight:600;line-height:1.45}
+.leaf .rowname{font-weight:400}
+.dateWarn{font-size:11px;color:var(--brown);white-space:nowrap}
+.sig{display:flex;gap:10px;justify-content:flex-end;align-items:center;font-weight:650}
+.track{width:clamp(30px,4.2vw,70px);height:5px;background:#e9edf4;border-radius:3px;position:relative}
+.track::before{content:"";position:absolute;left:50%;border-left:1px solid #bcc6d8;height:11px;top:-3px}
+.track i{position:absolute;top:0;height:100%;border-radius:3px;background:currentColor}
+.sig .value{min-width:59px}
+.change{font-size:.94em;display:inline-block;font-weight:550}
+.change.neutral{font-weight:400}
+.spark{display:block;margin:0 auto;width:100%;max-width:158px;height:31px;overflow:visible}
+.go{color:#b2bbce;transform:rotate(-90deg)}
+tr:hover .go{color:var(--blue)}
+#empty,.notice{color:var(--muted);text-align:center;padding:70px 15px}
+.boardFoot,.plotfoot,.caption{font-size:12px;color:var(--muted);line-height:1.8}
+.boardFoot{border-top:1px solid var(--line);padding:12px 22px}
+.caption{margin:14px 2px 0}
+.detailTop{gap:16px;padding-bottom:12px}
+.back{gap:6px;color:#4d5e7b;border-right:1px solid #ccd6e6;padding-right:16px}
+.back .icon{transform:rotate(180deg)}
+.pickers{gap:6px;min-width:0}
+.pickers label{position:relative;min-width:0;border-radius:6px}
+.pickers label:first-child{max-width:30vw}
+.pickers label+label{color:var(--blue);background:#e7eefc;max-width:24vw}
+.pickers svg{pointer-events:none;position:absolute;right:8px}
+select{appearance:none;font-weight:650;padding:6px 30px 6px 9px;text-overflow:ellipsis;font-size:15px;width:100%}
+#assetPick{font-size:21px;letter-spacing:-.5px}
+option{font-size:14px;color:var(--text)}
+.method{font-size:13px;color:#51617b;gap:7px;padding:0 2px 18px;line-height:1.65}
+.method .icon{color:#6885ce}
+#numbers{display:grid;grid-template-columns:repeat(7,1fr);padding:19px 0;border-bottom:1px solid var(--line);background:#fafbfe;border-radius:14px 14px 0 0}
+.kpi{padding-left:clamp(12px,2vw,36px);font-size:12px;color:var(--muted);white-space:nowrap}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi div{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.35px;margin-top:6px}
+.kpi div:not(.short,.long,.neutral){color:var(--text)}
+.kpi small{font-size:12px;letter-spacing:0;font-weight:400}
+#plots{padding:0 22px}
+.plothead{gap:26px;padding:17px 1px 8px;min-height:51px}
+h2{font-size:16px;font-weight:650;white-space:nowrap}
+.legend{gap:23px;font-size:12px;color:#54637c}
+.legend span{gap:6px;white-space:nowrap}
+.legend i{width:16px;border-top:2.5px solid var(--c);display:block}
+.legend i.dash{border-top-style:dashed}
+.legend b{color:var(--c);font-size:13px;min-width:45px}
+#cursorDate,.key{margin-left:auto;font-size:12px;white-space:nowrap}
+#cursorDate{border-radius:5px;padding:4px 9px;background:#f0f4fc;color:#314c84;font-weight:600}
+.key{gap:14px;color:var(--muted)}
+.key span::before{content:"";display:inline-block;width:10px;height:11px;border-radius:2px;background:currentColor;opacity:.32;vertical-align:-1px;margin-right:5px}
+.plot{position:relative}
+.plot canvas{display:block;touch-action:pan-y;width:100%;height:clamp(190px,25vh,345px);cursor:crosshair}
+.cursor{position:absolute;top:9px;bottom:27px;pointer-events:none;border-left:1px dashed #4f6087;display:none}
+.cursor i{width:8px;height:8px;background:var(--c);border-radius:50%;position:absolute;border:1.5px solid white;left:-1px;transform:translate(-50%,-50%)}
+.plothead.lower{border-top:1px solid var(--line);margin-top:6px}
+.plotfoot{padding:12px 0 15px;flex-wrap:wrap}
+#indicatorDate{font-size:12px;color:var(--brown);padding-bottom:12px}
+#flips{gap:14px;flex-wrap:wrap}
+#flips span::before{content:"";display:inline-block;height:10px;margin-right:5px;border-left:2px dashed currentColor}
+dialog{width:min(92vw,520px);border:none;border-radius:15px;box-shadow:0 15px 80px #152a5533;color:var(--text);padding:26px}
+dialog::backdrop{background:#10204a55}
+dialog button{float:right;font-size:22px;line-height:20px}
+dialog h2{font-size:19px}
+dt{margin:18px 0 6px;font-weight:650}
+dd{font-size:13px;color:#53617a;line-height:1.7}
+
+@media(max-width:1200px){
+  .container{width:96%}
+  .legend{gap:12px}
+  .plothead{gap:16px}
+  th,td{padding-inline:8px}
+  th:first-child,td:first-child{padding-left:12px}
+  .sig{gap:6px}
+  .track{width:36px}
+  .navbar{gap:14px}
+  .kpi div{font-size:18px}
+}
+@media(max-width:1040px){
+  .tablebox{overflow:auto;max-height:calc(100dvh - 90px);min-height:180px;border-bottom:1px solid var(--line)}
+  table{min-width:1035px}
+  td:first-child,th:first-child{position:sticky;left:0;z-index:2;border-right:1px solid var(--line)}
+  th:first-child{z-index:4}
+  .boardFoot{border-top:none}
+  .pickers{gap:4px}
+  .plothead{flex-wrap:wrap;gap:10px}
+  .legend{order:2;width:100%;flex-wrap:wrap;gap:8px 18px}
+  .period button{padding-inline:11px}
+  .query{width:150px}
+  .tools{gap:12px}
+  .asof{padding-right:12px}
+  .asof span{display:none}
+  .detailTop{gap:10px}
+  #assetPick{font-size:18px}
+}
+@media(max-width:850px){
+  .navbar{height:60px;gap:10px}
+  .brand{font-size:19px}
+  .brand svg{height:28px;width:28px}
+  .toolbar,.detailTop{flex-wrap:wrap;gap:10px}
+  .toolbar{padding:12px}
+  .controls{gap:6px}
+  .query{width:126px}
+  #filters button{padding:7px 10px;gap:6px}
+  .heading{gap:12px}
+  h1{font-size:23px}
+  #moves{padding-left:12px;gap:10px}
+  .pickers{order:3;width:100%}
+  .pickers label:first-child,.pickers label+label{max-width:50%}
+  #numbers{grid-template-columns:repeat(4,1fr);gap:16px 0}
+  .kpi:nth-child(5){border:0}
+  .kpi div{font-size:17px}
+  .back{border:0}
+  #plots{padding:0 14px}
+}
+@media(max-width:680px){
+  .container{width:calc(100% - 24px)}
+  .tools{font-size:12px;gap:9px}
+  .tools button span,.asof svg{display:none}
+  .asof{padding-right:9px}
+  .category{display:none}
+  .brand{font-size:clamp(14px,4.5vw,18px);gap:7px}
+  h1::after{content:"多资产";font-size:11px;margin-left:7px;color:var(--blue);font-weight:500}
+  .heading{flex-wrap:wrap;gap:10px;padding:19px 1px 12px}
+  #moves{order:3;width:100%;border:none;padding:0;gap:18px;font-size:12px}
+  #moves b{font-size:13px}
+  h1{font-size:21px}
+  .period button{font-size:12px;padding:5px 9px}
+  .period{border-radius:7px}
+  .board{border-radius:10px}
+  #filters,.controls{width:100%;justify-content:space-between}
+  #filters button{gap:5px;font-size:12px;padding:6px 8px}
+  .query{flex:auto}
+  .toolbar{padding:10px}
+  .tablebox{max-height:calc(100dvh - 80px)}
+  table{min-width:877px}
+  th:first-child,td:first-child{padding:0 6px 0 8px;width:136px;white-space:normal}
+  .cellname{gap:5px}
+  .rowname{font-size:12px;overflow-wrap:anywhere;max-height:4.35em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+  th,td{padding:0 6px;font-size:12px}
+  td{height:50px}
+  th:nth-child(2){width:85px}
+  th:nth-child(3){width:83px}
+  th:nth-child(7){width:83px}
+  th:nth-child(9){width:83px}
+  th:last-child,td:last-child{width:26px}
+  .toggle,.branch{width:19px}
+  .sub .cellname{padding-left:6px}
+  .nested .cellname{padding-left:12px}
+  .model{font-size:10px;padding:2px 3px}
+  .isPreview .tools .asof{display:none}
+  .isPreview .navbar{gap:6px}
+  #preview{font-size:10px;padding-inline:4px}
+  .cellname:has(.dateWarn){flex-wrap:wrap;gap:0 3px;padding-block:4px}
+  .cellname:has(.dateWarn) .rowname{max-width:calc(100% - 24px)}
+  .dateWarn{width:100%;padding-left:22px}
+  .sig{flex-direction:column-reverse;align-items:flex-end;gap:5px}
+  .track{width:50px;height:3px}
+  .track::before{height:7px;top:-2px}
+  .boardFoot{padding:10px 12px;font-size:11px}
+  .boardFoot span:nth-child(2){display:none}
+  .caption{font-size:11px}
+  .detailTop{padding-top:15px}
+  .pickers{justify-content:space-between}
+  #assetPick{font-size:16px;padding-left:0}
+  #rowPick{font-size:13px}
+  .method{font-size:12px;padding-bottom:12px;align-items:flex-start}
+  .method .icon{margin-top:2px}
+  #numbers{grid-template-columns:repeat(3,1fr);padding:13px 0;gap:13px 0}
+  .kpi{font-size:11px;padding-left:10px}
+  .kpi:nth-child(4){border:none}
+  .kpi:nth-child(5){border-left:1px solid var(--line)}
+  .kpi:last-child{grid-column:1/-1;border:0;font-size:11px;display:flex;align-items:center;gap:8px}
+  .kpi:last-child div{font-size:11px;color:var(--muted);margin:0}
+  .kpi div{font-size:16px;margin-top:4px}
+  .kpi small{font-size:10px}
+  #plots{padding:0 9px}
+  h2{font-size:14px}
+  .plothead{padding-top:11px;gap:6px}
+  .legend{gap:4px 10px;font-size:11px}
+  .legend span{gap:3px}
+  .legend b{font-size:11px;min-width:0}
+  .legend i{width:11px;border-top-width:2px}
+  .plot canvas{height:190px}
+  .plotfoot,#flips{font-size:11px;gap:6px}
+  #cursorDate,.key{font-size:11px}
+}
+@media(max-width:380px){
+  h1::after{display:none}
+  .tools{gap:5px;font-size:11px}
+  .asof{padding-right:5px}
+  .period button{padding-inline:6px}
+  #filters button{padding-inline:5px}
+  .toolbar{padding-inline:6px}
+  th:first-child,td:first-child{width:119px}
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="down" viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="sort" viewBox="0 0 20 20"><path d="m6 8 4-4 4 4m-8 4 4 4 4-4"/></symbol>
+    <symbol id="expand" viewBox="0 0 20 20"><path d="M3 10h14M6 6l4-4 4 4M6 14l4 4 4-4"/></symbol>
+    <symbol id="collapse" viewBox="0 0 20 20"><path d="M3 10h14M6 2l4 4 4-4M6 18l4-4 4 4"/></symbol>
+    <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.6"/><path d="m13 13 4 4"/></symbol>
+    <symbol id="info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8v.3"/></symbol>
+    <symbol id="time" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8h15M6 2v3m8-3v3"/></symbol>
+  </defs>
+</svg>
+<header>
+  <div class="container navbar">
+    <a class="brand" href="#overview" aria-label="Macro Vector 首页">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#101e38"/><path d="M7 29 14 13 20 23 30 9" stroke="#fff" stroke-linejoin="miter" stroke-width="3.1" fill="none"/><path d="m16 30 4-6 4 5 8-11" stroke="#7ba6ff" stroke-width="2.5" fill="none"/><circle cx="30" cy="9" r="4.5" fill="#ff903c" stroke="#101e38" stroke-width="1.5"/></svg><span>Macro <b>Vector</b></span>
+    </a>
+    <span class="category">多资产信号</span>
+    <span id="preview" hidden>历史快照 · 非实时</span>
+    <div class="tools">
+      <span class="asof"><svg class="icon"><use href="#time"/></svg><span>数据截至</span><time id="asof">—</time></span>
+      <button id="infoButton" aria-label="口径说明"><svg class="icon"><use href="#info"/></svg><span>口径说明</span></button>
+    </div>
+  </div>
+</header>
+<main class="container">
+  <div id="loadError" class="notice">正在读取资产信号…</div>
+  <section id="overview" hidden>
+    <div class="heading">
+      <h1>操作速览</h1>
+      <div id="moves"></div>
+      <div class="period" role="group" aria-label="统计区间"></div>
+    </div>
+    <div class="board">
+      <div class="toolbar">
+        <div id="filters" role="group" aria-label="按资产总信号筛选"></div>
+        <div class="controls">
+          <label class="query"><svg class="icon"><use href="#search"/></svg><input id="query" type="search" placeholder="搜索资产" aria-label="搜索资产" autocomplete="off"></label>
+          <button id="toggleAll" class="outline"></button>
+        </div>
+      </div>
+      <div class="tablebox">
+        <table aria-label="资产信号与历史业绩">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="empty" hidden>没有匹配的资产。<button class="link" id="clear">清除筛选</button></div>
+      </div>
+      <div class="boardFoot"><span id="count" aria-live="polite"></span><span>点击左侧箭头展开细分信号，点击行查看图表</span><button class="link" id="top">返回顶部 ↑</button></div>
+    </div>
+    <p class="caption">信号以 50% 为中性。日变动以百分点计，换手率为年化单边倍数。历史不足所选区间时使用已有样本。</p>
+  </section>
+  <section id="detail" hidden>
+    <div class="detailTop">
+      <button class="back"><svg class="icon"><use href="#arrow"/></svg>操作速览</button>
+      <div class="pickers">
+        <label><select id="assetPick" aria-label="切换资产"></select><svg class="icon"><use href="#down"/></svg></label>
+        <label><select id="rowPick" aria-label="切换信号"></select><svg class="icon"><use href="#down"/></svg></label>
+      </div>
+      <div class="period" role="group" aria-label="图表区间"></div>
+    </div>
+    <div class="method"><svg class="icon"><use href="#info"/></svg><span id="method"></span></div>
+    <div class="board" id="chartBoard">
+      <div id="numbers"></div>
+      <div id="chartError" class="notice" role="status"></div>
+      <div id="plots" hidden>
+        <div class="plothead">
+          <h2>净值表现</h2><div id="navLegend" class="legend"></div><time id="cursorDate"></time>
+        </div>
+        <div class="plot" id="navPlot"><canvas tabindex="0" aria-label="策略、半仓基准与相对净值。按左右键逐日查看"></canvas><div class="cursor"></div></div>
+        <div class="plothead lower">
+          <h2>价格与信号</h2><div id="signalLegend" class="legend"></div>
+          <div class="key"><span class="long">偏多</span><span class="short">偏空</span></div>
+        </div>
+        <div class="plot" id="signalPlot"><canvas tabindex="0" aria-label="资产价格、指标及信号底色。按左右键逐日查看"></canvas><div class="cursor"></div></div>
+        <div class="plotfoot"><span id="flips"></span><span id="dates"></span></div>
+        <p id="indicatorDate" hidden></p>
+      </div>
+    </div>
+    <p class="caption">两图共用日期轴，移动指针、轻触或使用方向键可同步读数。净值起点为 1，相对净值为策略净值除以半仓基准净值。价格按对数刻度显示。</p>
+  </section>
+</main>
+<dialog id="notes" aria-labelledby="noteTitle">
+  <form method="dialog"><button aria-label="关闭说明">×</button></form>
+  <h2 id="noteTitle">指标口径</h2>
+  <dl>
+    <dt>资产信号</dt>
+    <dd>未标注的资产使用动量。标注“合成”的资产按动量与反转等权合并，标注“反转”的只使用反转模型。展开资产可查看各分项，点击行可查看计算方式。</dd>
+    <dt>信号与日变动</dt>
+    <dd>百分比表示目标仓位。高于 50% 为偏多，低于 50% 为偏空，50% 为中性。偏空表示低于半仓。日变动为最近两个有效信号之差，单位是百分点。个别信号日期早于总表时会单独标注。</dd>
+    <dt>历史表现</dt>
+    <dd id="settings"></dd>
+    <dt>信息比率与换手率</dt>
+    <dd>信息比率衡量相对半仓基准每承担一单位跟踪误差获得的超额收益。换手率为区间内实际仓位变动绝对值之和除以有效天数，再乘 240，单位为倍 / 年。</dd>
+    <dt>图表与切换标记</dt>
+    <dd>红色底纹表示偏多，蓝色表示偏空，离中性越远颜色越深。竖线仅标出最近两次跨越 50% 的切换，跳过中性点和缺失值。区间外的标记只列日期。合成、动量总行与纯价格信号不叠加指标。</dd>
+  </dl>
+</dialog>
+<script src="./data.js?v=1798257405558213"></script>
+<script>
+"use strict";
+window.renderSignalCharts = function(raw,row,period) {
+  const $ = id=>document.getElementById(id);
+  const first=raw.dates.indexOf(period.start), last=raw.dates.lastIndexOf(period.end);
+  if(first<0 || last<=first)throw new Error("净值窗口与明细日期不一致");
+  const take=key=>raw[key]?.slice(first,last+1);
+  const dates=take("dates"), n=dates.length;
+  const times=dates.map(Date.parse);
+  const timeline=times.map(t=>(t-times[0])/(times[n-1]-times[0]));
+  const normal=key=>take(key).map(v=>v==null?null:v/raw[key][first]);
+  const strategy=normal("strategy"), benchmark=normal("benchmark");
+  const relative=strategy.map((v,i)=>v==null||!benchmark[i]?null:v/benchmark[i]);
+  const price=take("price"), feature=take("indicator"), signal=take("signal");
+  const latestFeature=feature?.findLastIndex(Number.isFinite);
+  $("indicatorDate").hidden=!feature || latestFeature===n-1;
+  if (!$("indicatorDate").hidden) {
+    $("indicatorDate").textContent=latestFeature===-1 ? "所选区间内暂无指标观测。" :
+      `指标「${row.indicator}」更新至 ${dates[latestFeature]}，之后的缺失值显示为 —。`;
+  }
+  const colors={nav:"#214fd1",bench:"#73839e",ratio:"#c6741a",price:"#192c50",indicator:"#b55f13",long:"#c93035",short:"#234fcb"};
+  const pct=v=>(v*100).toFixed(2)+"%";
+  const navFmt=v=>v.toFixed(3);
+  const num=v=>v.toLocaleString("en-US",{maximumFractionDigits:Math.abs(v)>=100?2:4});
+  const line=(label,values,color,axis,format=num,dash=false)=>({label,values,color,axis,format,dash});
+  const navLines=[
+    line("策略",strategy,colors.nav,0,navFmt),line("半仓基准",benchmark,colors.bench,0,navFmt),
+    line("相对 · 右轴",relative,colors.ratio,1,navFmt,true)
+  ];
+  const signalLines=[line("资产价格",price,colors.price,0)];
+  if(feature && row.indicator)signalLines.push(line(row.indicator+" · 右轴",feature,colors.indicator,1));
+  function legend(id,lines){
+    const box=$(id);
+    box.replaceChildren();
+    for(const spec of lines){
+      const label=document.createElement("span");
+      label.style.setProperty("--c",spec.color);
+      const stroke=document.createElement("i");
+      if(spec.dash)stroke.className="dash";
+      spec.out=document.createElement("b");
+      label.append(stroke,spec.label,spec.out);
+      box.append(label);
+    }
+  }
+  const pos=line("信号",signal,"#495775",0,pct);
+  legend("navLegend",navLines);
+  legend("signalLegend",[...signalLines,pos]);
+  pos.out.parentElement.querySelector("i").remove();
+
+  const plots=["navPlot","signalPlot"].map((id,i)=>{
+    const el=$(id),canvas=el.querySelector("canvas");
+    return {canvas,ctx:canvas.getContext("2d"),cursor:el.querySelector(".cursor"),lines:i?signalLines:navLines,lower:!!i};
+  });
+  let selected=n-1, hover=false;
+  const top=9, bottom=27;
+  function axis(lines,idx,log,h){
+    const values=lines.filter(l=>l.axis===idx).flatMap(l=>l.values.filter(Number.isFinite));
+    if(!values.length)return null;
+    const scale=log?Math.log:v=>v;
+    const a=scale(Math.min(...values)), b=scale(Math.max(...values));
+    const pad=(b-a)*.065 || Math.abs(b)*.015 || .01;
+    const min=a-pad, max=b+pad;
+    const height=h-top-bottom;
+    const y=v=>top+height*(max-scale(v))/(max-min);
+    const ticks=Array.from({length:5},(_,j)=>{
+      const k=max-j*(max-min)/4;
+      return log?Math.exp(k):k;
+    });
+    const span=Math.abs(ticks[0]-ticks[4]);
+    const digits=span>100?0:span>10?1:span>1?2:span>.1?3:span>.01?4:5;
+    const format=v=>Math.abs(v)>999999?(v/1e6).toFixed(1)+"M":
+      v.toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    return {y,ticks,format};
+  }
+  function background(ctx,xs,bottomY){
+    const height=bottomY-top;
+    for(let i=0;i<n;i++){
+      const s=signal[i];
+      if(s==null||Math.abs(s-.5)<1e-12)continue;
+      const alpha=.095+.255*Math.min(1,Math.abs(s-.5)*2);
+      ctx.fillStyle=s>.5?`rgba(240,84,79,${alpha})`:`rgba(55,111,229,${alpha})`;
+      ctx.fillRect(xs[i],top,(xs[i+1]??(xs[i]+1))-xs[i]+.12,height);
+    }
+  }
+  function markers(ctx,xs,bottomY){
+    for(const [date,up] of row.flips){
+      const idx=dates.indexOf(date);
+      if(idx===-1)continue;
+      const x=xs[idx];
+      ctx.strokeStyle=ctx.fillStyle=up?colors.long:colors.short;
+      ctx.setLineDash([5,3]);ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottomY);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(x,top+7);ctx.lineTo(x-4,top);ctx.lineTo(x+4,top);ctx.fill();
+    }
+  }
+  function draw(plot){
+    const {canvas,ctx,lines,lower}=plot;
+    const {width:w,height:h}=canvas.getBoundingClientRect();
+    if(!w || !h)return;
+    const dpr=Math.min(window.devicePixelRatio||1,3);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    ctx.scale(dpr,dpr);
+    const small=w<610, bottomY=h-bottom;
+    const left=small?46:73, right=w-(small?43:70);
+    const xs=timeline.map(t=>left+t*(right-left));
+    const axes=[axis(lines,0,lower,h),axis(lines,1,false,h)];
+    Object.assign(plot,{xs,axes});
+    ctx.font=(small?"10":"11.5")+'px "Segoe UI",Arial,sans-serif';
+    ctx.textBaseline="middle";
+    if(lower)background(ctx,xs,bottomY);
+    for(let j=0;j<5;j++){
+      const y=top+j*(bottomY-top)/4;
+      ctx.strokeStyle="#e2e8f1";ctx.lineWidth=.85;
+      ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+      axes.forEach((a,i)=>{
+        if(!a)return;
+        ctx.textAlign=i?"left":"right";
+        ctx.fillStyle=i?lines.find(l=>l.axis===1).color:"#64728a";
+        ctx.fillText(a.format(a.ticks[j]),i?right+6:left-6,y,small?36:60);
+      });
+    }
+    const ticks=Math.max(3,Math.min(11,Math.floor((right-left)/(small?78:108))+1));
+    ctx.fillStyle="#68758b";ctx.textAlign="center";
+    for(let k=0;k<ticks;k++){
+      const t=k/(ticks-1),x=left+t*(right-left);
+      const d=new Date(times[0]+(times[n-1]-times[0])*t).toISOString();
+      const text=times[n-1]-times[0]>370*86400000?d.slice(0,7):d.slice(0,10);
+      if(k && k<ticks-1){
+        ctx.strokeStyle="#dfe5ef";ctx.setLineDash([2,4]);ctx.beginPath();
+        ctx.moveTo(x,top);ctx.lineTo(x,bottomY);ctx.stroke();ctx.setLineDash([]);
+      }
+      ctx.fillText(text,x,h-11,small?67:86);
+    }
+    for(const l of [...lines].reverse()){
+      const scale=axes[l.axis];if(!scale)continue;
+      ctx.lineWidth=l===lines[0]?1.8:1.45;
+      ctx.lineJoin="round"; ctx.strokeStyle=l.color;
+      ctx.setLineDash(l.dash?[5,3]:[]);
+      ctx.beginPath();
+      // 只连接实际观测，悬浮读数对缺失值保持留空。
+      for(let i=0;i<n;i++)if(l.values[i]!=null)ctx.lineTo(xs[i],scale.y(l.values[i]));
+      ctx.stroke();ctx.setLineDash([]);
+    }
+    if(lower)markers(ctx,xs,bottomY);
+  }
+  function read(i,active){
+    selected=i;hover=active;
+    $("cursorDate").textContent=dates[i];
+    for(const spec of [...navLines,...signalLines,pos]){
+      const v=spec.values[i];
+      spec.out.textContent=v==null?"—":spec.format(v);
+    }
+    pos.out.style.color=signal[i]==null || Math.abs(signal[i]-.5)<1e-12?"#62708b":signal[i]>.5?colors.long:colors.short;
+    for(const p of plots){
+      p.cursor.style.display=active?"block":"none";
+      if(!active||!p.xs)continue;
+      p.cursor.style.left=p.xs[i]+"px";
+      p.cursor.replaceChildren();
+      for(const l of p.lines){
+        if(l.values[i]==null)continue;
+        const dot=document.createElement("i");dot.style.setProperty("--c",l.color);
+        dot.style.top=p.axes[l.axis].y(l.values[i])-top+"px";
+        p.cursor.append(dot);
+      }
+    }
+  }
+  function pick(e,plot){
+    const x=e.clientX-plot.canvas.getBoundingClientRect().left;
+    let lo=0,hi=n-1;
+    while(lo<hi){
+      const mid=Math.floor((lo+hi)/2);
+      if(plot.xs[mid]<x)lo=mid+1;else hi=mid;
+    }
+    if(lo>0 && x-plot.xs[lo-1]<plot.xs[lo]-x)lo--;
+    read(lo,true);
+  }
+  function resize(){plots.forEach(draw);read(selected,hover)}
+  const watcher=new ResizeObserver(resize);
+  const events=new AbortController();
+  for(const p of plots){
+    const on=(type,fn)=>p.canvas.addEventListener(type,fn,{signal:events.signal});
+    on("pointermove",e=>pick(e,p));
+    on("pointerdown",e=>pick(e,p));
+    on("pointerleave",e=>{if(e.pointerType==="mouse")read(n-1,false)});
+    on("keydown",e=>{
+      if(e.key==="Escape")read(n-1,false);
+      if(e.key!=="ArrowLeft" && e.key!=="ArrowRight")return;
+      e.preventDefault();
+      read(Math.max(0,Math.min(n-1,selected+(e.key==="ArrowLeft"?-1:1))),true);
+    });
+    watcher.observe(p.canvas);
+  }
+  resize();
+  return {destroy(){watcher.disconnect();events.abort()}};
+};
+
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const data = window.assetSummary;
+  if (data?.family!=="allocation" || !data.assets?.length) {
+    $("loadError").textContent = "未找到看板数据。请运行 build_asset_signals.py，并保留同目录下的 data 文件夹。";
+    return;
+  }
+  $("loadError").hidden = true;
+  const assets = data.assets;
+  const base = data.pages ? "./" : "./data/";
+  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const esc = str => String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+  const fixed = (x, n=2) => x == null ? "—" : x.toFixed(n);
+  const pct = (x, signed=false) => x == null ? "—" : (signed && x >= .00005 ? "+" : "") + fixed(x*100) + "%";
+  const delta = x => x == null ? "—" : Math.abs(x)<5e-5 ? "0.00" : (x>0?"+":"−")+fixed(Math.abs(x)*100);
+  const side = (x, center=0) => Math.abs(x-center)<1e-12 || x == null ? "neutral" : x>center ? "long" : "short";
+  const byKey = (a, id) => a.rows.find(row => row.key===id);
+  const assetOf = id => assets.find(a => a.id===id);
+  const columns = [
+    ["name","资产 / 信号"],["signal","最新信号"],["change","日变动","相邻有效信号之差，单位为百分点"],
+    ["ret","区间收益"],["ann","年化收益"],["dd","最大回撤"],["ir","信息比率","相对标的半仓基准"],
+    ["spark","净值趋势"],["turn","换手率","年化单边换手，单位为倍"]
+  ];
+  const state = {filter:"all", search:"", years:10, order:"", direction:1, expanded:new Set()};
+  let selection = null, scrollPos = 0, plot = null, requestId = 0;
+  const tag = (a, key) => a.id+"/"+key;
+  const children = (a, key) => key==="c" ? ["m","r"].map(k=>byKey(a,k)) :
+    a.rows.filter(row=>row.key.startsWith(key+"."));
+  const rootTag = a=>tag(a,a.rows[0].key);
+  const rowSide = a => side(a.rows[0].signal,.5);
+  const matches = () => assets.filter(a => a.name.toLowerCase().includes(state.search));
+  const visible = () => matches().filter(a => state.filter==="all" || state.filter===rowSide(a));
+  function syncButtons(){
+    for(const el of document.querySelectorAll(".period"))
+      el.innerHTML = [1,3,5,10].map(y=>`<button data-period="${y}" aria-pressed="${y===state.years}">近${y}年</button>`).join("");
+  }
+  function filters(){
+    const set=matches();
+    const moves=set.map(a=>a.rows[0].change);
+    const n=moves.filter(x=>x>=.00005).length, d=moves.filter(x=>x<=-.00005).length;
+    $("moves").innerHTML=`<span>信号增强<b class="long">${n}</b></span><span>减弱<b class="short">${d}</b></span><span>持平<b>${moves.length-n-d}</b></span>`;
+    $("filters").innerHTML=Object.entries({all:"全部资产",long:"偏多",neutral:"中性",short:"偏空"}).map(([key,label])=>{
+      const count=key==="all"? set.length : set.filter(a=>rowSide(a)===key).length;
+      return `<button data-filter="${key}" aria-pressed="${key===state.filter}">${key==="all"?"":`<i class="${key}"></i>`}${label}<span>${count}</span></button>`;
+    }).join("");
+  }
+  function spark(points){
+    const path = points.map((y,x)=>(x===0?"M":"L")+(x*120/(points.length-1)).toFixed(1)+","+(28-.25*y).toFixed(1)).join("");
+    return `<svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${path}L120,32H0Z" fill="#3066dc" fill-opacity=".075"/>
+      <path d="${path}" fill="none" stroke="#3167d5" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function rowHTML(a,r,level){
+    const kids=children(a,r.key), id=tag(a,r.key), open=kids.length && state.expanded.has(id);
+    const label=esc(level===0?a.name:r.name);
+    const mode=level===0 && r.key!=="m" ? '<small class="model '+r.key+'">'+(r.key==="r"?"反转":"合成")+'</small>':"";
+    const toggle=kids.length ? `<button class="toggle" aria-expanded="${!!open}" data-toggle="${esc(id)}" aria-label="${open?"收起":"展开"}${label}">${icon("down")}</button>` : '<span class="branch"></span>';
+    const w=r.windows[state.years],s=r.signal;
+    const warn=r.date===data.date?"":`<span class="dateWarn" title="信号截至 ${r.date}">${r.date.slice(5)}</span>`;
+    const width=Math.min(50,Math.abs(s-.5)*100);
+    const direction=side(s,.5);
+    const info=esc(a.name+" · "+r.name+" · "+r.date);
+    return `<tr data-open="${esc(id)}" class="${["parent","sub","sub nested"][level]} ${open?"expanded":""} ${kids.length?"":"leaf"}">
+      <td><div class="cellname">${toggle}<a href="#${esc(id)}" class="rowname" title="${info}" aria-label="查看${info}">${label}</a>${mode}${warn}</div></td>
+      <td title="信号日期 ${r.date}"><span class="sig ${direction}"><span class="track"><i style="left:${s>.5?50:50-width}%;width:${width}%"></i></span><span class="value">${pct(s)}</span></span></td>
+      <td title="${r.prev || '—'} 至 ${r.date}，单位为百分点"><span class="change ${Math.abs(r.change)<.00005?"neutral":side(r.change)}">${delta(r.change)}</span></td>
+      <td><span class="${side(w.ret)}">${pct(w.ret,true)}</span></td>
+      <td>${pct(w.ann,true)}</td><td>${pct(w.dd)}</td><td>${fixed(w.ir)}</td>
+      <td title="${w.start} 至 ${w.end}，${w.days} 个交易日">${spark(w.spark)}</td>
+      <td>${w.turn==null?"—":fixed(w.turn)+"×"}</td><td>${icon("down").replace('class="icon"','class="icon go"')}</td>
+    </tr>`+(open ? kids.map(child=>rowHTML(a,child,level+1)).join("") : "");
+  }
+  function drawTable(){
+    syncButtons();
+    filters();
+    const {order,direction,years}=state;
+    const set=visible();
+    if(order) set.sort((a,b)=>{
+      if(order==="name")return a.name.localeCompare(b.name,"zh-CN")*direction;
+      const val=a=>{const r=a.rows[0];return r[order]??r.windows[years][order]};
+      const x=val(a),y=val(b);
+      return x==null || y==null ? Number(x==null)-Number(y==null) : (x-y)*direction;
+    });
+    $("tableHead").innerHTML="<tr>"+columns.map(([key,title,hint])=>{
+      const active=order===key;
+      const sort=active?` aria-sort="${direction===1?"ascending":"descending"}"`:"";
+      const arrow=active ? (direction===1?" ↑":" ↓") : icon("sort");
+      return `<th scope="col"${sort} title="${hint||title}">${key==="spark"?title:`<button data-order="${key}">${title}${arrow}</button>`}</th>`;
+    }).join("")+"<th></th></tr>";
+    $("tableBody").innerHTML=set.map(a=>rowHTML(a,a.rows[0],0)).join("");
+    $("empty").hidden=!!set.length;
+    $("count").textContent=`${set.length} 项资产 · ${$("tableBody").rows.length} 行信号`;
+    const any=set.some(a=>state.expanded.has(rootTag(a)));
+    $("toggleAll").innerHTML=any?icon("collapse")+"仅看汇总":icon("expand")+"全部展开";
+    $("toggleAll").disabled=!set.length;
+  }
+  $("toggleAll").onclick=()=>{
+    const set=visible(), any=set.some(a=>state.expanded.has(rootTag(a)));
+    state.expanded.clear();
+    if(!any)for(const a of set)for(const r of a.rows){
+      if(!r.key.includes("."))state.expanded.add(tag(a,r.key));
+    }
+    drawTable();
+  };
+  $("tableHead").onclick=e=>{
+    const k=e.target.closest("button")?.dataset.order;
+    if(!k)return;
+    if(state.order!==k){state.order=k;state.direction=k==="name"?1:-1}
+    else if(state.direction===(k==="name"?1:-1))state.direction*=-1;
+    else state.order="";
+    drawTable();
+  };
+  $("filters").onclick=e=>{
+    const key=e.target.closest("button")?.dataset.filter;
+    if(key){state.filter=key;drawTable()}
+  };
+  $("query").oninput=e=>{state.search=e.target.value.trim().toLowerCase();drawTable()};
+  $("clear").onclick=()=>{state.filter="all";state.search=$("query").value="";drawTable()};
+  $("top").onclick=()=>{document.querySelector(".tablebox").scrollTop=0;window.scrollTo(0,0)};
+  $("tableBody").onclick=e=>{
+    const toggle=e.target.closest("[data-toggle]");
+    if(toggle){
+      const key=toggle.dataset.toggle;
+      if(state.expanded.has(key))state.expanded.delete(key);else state.expanded.add(key);
+      drawTable();
+      if(!e.detail)Array.from($("tableBody").querySelectorAll("[data-toggle]")).find(el=>el.dataset.toggle===key)?.focus({preventScroll:true});
+    }else if(!e.target.closest("a")){
+      const id=e.target.closest("tr")?.dataset.open;
+      if(id)location.hash=id;
+    }
+  };
+  for(const group of document.querySelectorAll(".period"))group.onclick=e=>{
+    const y=Number(e.target.closest("button")?.dataset.period);
+    if(y){state.years=y;if(selection)showDetail(...selection);else drawTable()}
+  };
+  function option(value,label,selected){
+    return `<option value="${esc(value)}" ${selected?"selected":""}>${esc(label)}</option>`;
+  }
+  function displayMetrics(r,w){
+    const metrics=[
+      ["最新信号",pct(r.signal),side(r.signal,.5)],
+      ["日变动（百分点）",delta(r.change),Math.abs(r.change)<.00005?"neutral":side(r.change)],
+      ["区间收益",pct(w.ret,true),side(w.ret)],["年化收益",pct(w.ann,true)],
+      ["最大回撤",pct(w.dd)],["信息比率",fixed(w.ir)],["年化换手率",w.turn==null?"—":fixed(w.turn)+"×"]
+    ];
+    $("numbers").innerHTML=metrics.map(([k,v,c])=>`<div class="kpi">${k}<div class="${c||""}">${v}</div></div>`).join("");
+  }
+  function loadScript(path){
+    return new Promise((ok,fail)=>{
+      const script=document.createElement("script");
+      script.onload=()=>{script.remove();ok()};
+      script.onerror=()=>{script.remove();fail(new Error("数据文件无法加载"))};
+      script.src=path;
+      document.head.appendChild(script);
+    });
+  }
+  async function showDetail(a,r){
+    const ticket=++requestId;
+    plot?.destroy();
+    plot=null;
+    selection=[a,r];
+    document.title=a.name+" · "+r.name+" | Macro Vector";
+    $("overview").hidden=true;
+    $("detail").hidden=false;
+    syncButtons();
+    const w=r.windows[state.years];
+    $("assetPick").innerHTML=assets.map(x=>option(x.id,x.name,x===a)).join("");
+    $("rowPick").innerHTML=a.rows.map(x=>option(x.key,(x.key.includes(".")?"　↳ ":x.key!==a.rows[0].key?"　":"")+x.name,x===r)).join("");
+    $("method").textContent=r.method+"  信号截至 "+r.date+"。";
+    displayMetrics(r,w);
+    $("dates").textContent=`${w.start} — ${w.end} · ${w.days} 个交易日`;
+    $("flips").innerHTML="最近切换 "+(r.flips.length?r.flips.map(([d,up])=>`<span class="${up?"long":"short"}">${d} ${up?"转多":"转空"}${d<w.start?"（区间外）":""}</span>`).join(""):"暂无");
+    $("plots").hidden=true;
+    $("chartError").hidden=false;
+    $("chartError").textContent="正在读取日频曲线…";
+    try{
+      if(window.assetDetail?.id!==a.id || window.assetDetail.version!==data.version)
+        await loadScript(`${base}${a.id}.js?v=${data.version}`);
+      if(ticket!==requestId)return;
+      const pack=window.assetDetail;
+      if(pack?.version!==data.version || pack.id!==a.id || !pack.charts[r.key])throw new Error("明细与总表版本不一致");
+      $("chartError").hidden=true;
+      $("plots").hidden=false;
+      plot=window.renderSignalCharts(pack.charts[r.key],r,w);
+    }catch(err){
+      if(ticket!==requestId)return;
+      $("plots").hidden=true;
+      $("chartError").hidden=false;
+      $("chartError").textContent=err.message+"，请刷新页面或重新生成完整数据。";
+    }
+  }
+  function replaceRow(id){
+    history.replaceState(null,"","#"+id);
+    route();
+  }
+  $("assetPick").onchange=e=>{
+    const a=assetOf(e.target.value),key=selection[1].key;
+    const next=key===selection[0].rows[0].key ? a.rows[0].key :
+      (byKey(a,key)||byKey(a,key[0])||a.rows[0]).key;
+    replaceRow(tag(a,next));
+  };
+  $("rowPick").onchange=e=>replaceRow(tag(selection[0],e.target.value));
+  document.querySelector(".back").onclick=()=>{location.hash="overview"};
+  function route(){
+    const [id,key]=location.hash.slice(1).split("/");
+    const a=assetOf(id),r=a&&(byKey(a,key)||a.rows[0]);
+    if(r){
+      if(!selection)scrollPos=window.scrollY;
+      window.scrollTo(0,0);
+      showDetail(a,r);
+    }else{
+      requestId++;
+      document.title="Macro Vector";
+      plot?.destroy();plot=null;selection=null;
+      $("detail").hidden=true;$("overview").hidden=false;
+      drawTable();
+      window.scrollTo(0,scrollPos);
+    }
+  }
+  $("asof").textContent=data.date;
+  if(data.preview){
+    $("preview").hidden=false;
+    document.body.classList.add("isPreview");
+  }
+  $("settings").textContent=`使用归因报告的缓存净值，交易滞后 ${data.lag} 期，费率 ${pct(data.fee)}。基准固定持有 50% 标的资产，其余为现金。所选区间只影响业绩指标与图表，最新信号和日变动始终按最近有效观测计算。`;
+  if(data.preview)$("settings").textContent=`该页为截至 ${data.date} 的真实数据快照，仅手动更新。`+$("settings").textContent;
+  $("infoButton").onclick=()=>$("notes").showModal();
+  $("notes").onclick=e=>{if(e.target===$("notes"))$("notes").close()};
+  history.scrollRestoration="manual";
+  window.addEventListener("hashchange",route);
+  route();
+  if(!data.preview && /^https?:$/.test(location.protocol)){
+    // 仅探测版本文件。离线或网络暂不可用时保留当前快照。
+    const checkUpdate=async()=>{
+      if(document.hidden)return;
+      try{
+        await loadScript(base+"version.js?t="+Date.now());
+        if(window.assetVersion>data.version)location.reload();
+      }catch{}
+    };
+    setInterval(checkUpdate,300000);
+    document.addEventListener("visibilitychange",checkUpdate);
+  }
+})();
+
+</script>
+</body>
+</html>
