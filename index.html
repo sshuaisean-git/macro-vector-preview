@@ -63,6 +63,14 @@ h1{font-size:26px;letter-spacing:-.7px;font-weight:700;line-height:1.4}
 .query svg{color:#8591a7}
 .query:focus-within{border-color:var(--blue)}
 .outline .icon{color:var(--blue);width:16px}
+.watchControls{display:flex;align-items:center;border:1px solid #d9e0eb;border-radius:7px;font-size:13px;color:#394964}
+.watchControls button{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:6px}
+.watchControls .icon{color:var(--blue);width:16px}
+.watchControls button:hover{background:#f1f5ff}
+#watchToggle:not([hidden])+#watchEdit{border-left:1px solid var(--line);border-radius:0 6px 6px 0}
+#watchToggle[aria-pressed=true]{color:#204fc8;background:#eaf0ff;font-weight:600;border-radius:6px 0 0 6px}
+#watchToggle[aria-pressed=true] .icon{fill:currentColor}
+#watchWarning{font-size:12px;color:var(--brown);padding:0 16px 12px}
 .tablebox{scrollbar-color:#c4ccdd transparent;scrollbar-width:thin}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;white-space:nowrap;text-align:right}
 th{position:sticky;top:0;z-index:3;background:#f6f8fc;height:43px;color:#5b6982;font-size:12.5px;font-weight:550;border-block:1px solid var(--line)}
@@ -152,8 +160,26 @@ h2{font-size:16px;font-weight:650;white-space:nowrap}
 #flips span::before{content:"";display:inline-block;height:10px;margin-right:5px;border-left:2px dashed currentColor}
 dialog{width:min(92vw,520px);border:none;border-radius:15px;box-shadow:0 15px 80px #152a5533;color:var(--text);padding:26px}
 dialog::backdrop{background:#10204a55}
-dialog button{float:right;font-size:22px;line-height:20px}
+#notes button{float:right;font-size:22px;line-height:20px}
 dialog h2{font-size:19px}
+#watchDialog[open]{display:flex;flex-direction:column;width:min(94vw,620px);height:min(88dvh,850px);padding:22px}
+#watchHint,#watchTotal,#watchEmpty{font-size:13px;color:var(--muted)}
+#watchHint{margin-top:6px;line-height:1.6}
+.watchTools,.watchFoot{display:flex;gap:16px;align-items:center;font-size:13px}
+.watchTools{margin:16px 0 12px}
+.watchTools .query{flex:1;min-width:0}
+#watchList{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+#watchList label{display:flex;align-items:center;gap:10px;padding:10px;border-radius:7px;cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
+#watchList label:hover{background:var(--soft)}
+#watchList label:has(:checked){background:#edf3ff;color:#204fc8}
+#watchList input{width:16px;height:16px;flex:none;accent-color:var(--blue);margin:0;cursor:pointer}
+#watchList label:focus-within{outline:2px solid var(--blue)}
+#watchEmpty{grid-column:1/-1;text-align:center;padding:35px 0}
+.watchFoot{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}
+#watchTotal{margin-right:auto}
+#watchApply{border-radius:7px;background:var(--blue);color:white;padding:9px 16px;font-weight:600}
+#watchApply:hover{background:#1d46ba}
+#watchDialog button:disabled{opacity:.45;cursor:default}
 dt{margin:18px 0 6px;font-weight:650}
 dd{font-size:13px;color:#53617a;line-height:1.7}
 
@@ -181,7 +207,6 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .query{width:150px}
   .tools{gap:12px}
   .asof{padding-right:12px}
-  .asof span{display:none}
   .detailTop{gap:10px}
   #assetPick{font-size:18px}
 }
@@ -204,6 +229,11 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .kpi div{font-size:17px}
   .back{border:0}
   #plots{padding:0 14px}
+}
+@media(max-width:960px){
+  .toolbar{flex-wrap:wrap}
+  .controls{width:100%}
+  .controls .query{flex:1;min-width:0}
 }
 @media(max-width:680px){
   .container{width:calc(100% - 24px)}
@@ -239,8 +269,16 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .toggle,.branch{width:19px}
   .sub .cellname{padding-left:6px}
   .nested .cellname{padding-left:12px}
-  .isPreview .tools .asof{display:none}
-  .isPreview .navbar{gap:6px}
+  .asof{flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}
+  .isPreview .navbar{gap:6px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;row-gap:2px}
+  .isPreview .tools{grid-column:2;grid-row:1/3}
+  .isPreview #preview{justify-self:start;margin-left:35px}
+  .controls .outline,.watchControls,.controls .query{font-size:12px}
+  .controls .outline,.watchControls button,.controls .query{gap:4px;padding-inline:7px}
+  #watchDialog[open]{padding:16px}
+  #watchList{grid-template-columns:1fr}
+  .watchTools,.watchFoot{gap:12px}
+  .watchTools .query{padding-inline:7px}
   #preview{font-size:10px;padding-inline:4px}
   .cellname:has(.dateWarn){flex-wrap:wrap;gap:0 3px;padding-block:4px}
   .cellname:has(.dateWarn) .rowname{max-width:calc(100% - 24px)}
@@ -280,14 +318,16 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .period button{padding-inline:6px}
   #filters button{padding-inline:5px}
   .toolbar{padding-inline:6px}
+  .controls .query .icon,.controls .outline .icon{display:none}
+  .controls .outline,.watchControls button,.controls .query{padding-inline:5px}
   th:first-child,td:first-child{width:119px}
 }
-.bubbleHeader,.bubbleLink,.bubbleLegend,.bubbleScale,.bubbleSize,#bubbleReadout{display:flex;align-items:center}
+.bubbleHeader,.bubbleLink,.bubbleLegend,.bubbleScale,.bubbleSize,.bubbleReadout{display:flex;align-items:center}
 .bubbleHeader{padding:22px 0 17px;gap:20px}
 .bubbleHeader h1{font-size:23px}
 .bubbleLink{font-size:14px;color:#224ea5;text-decoration:none;gap:6px;font-weight:600;border-radius:7px;background:#e6edfd;padding:8px 12px;white-space:nowrap}
 .bubbleLink:hover{background:#d9e5ff}
-#bubblePick{margin-left:auto;width:auto;max-width:35%;border:1px solid #d9e2f1;border-radius:7px;background:white;appearance:auto;font-size:14px;padding:7px 10px}
+.bubblePick{margin-left:auto;width:auto;max-width:35%;border:1px solid #d9e2f1;border-radius:7px;background:white;appearance:auto;font-size:14px;padding:7px 10px}
 .bubbleLegend{flex-wrap:wrap;gap:16px;padding:18px 24px 0;color:#506078;font-size:12px}
 .bubbleLegend strong{margin-right:auto;font-size:14px;color:#233655}
 .bubbleLegend strong span{font-weight:400;color:#60728c;font-size:12px}
@@ -297,19 +337,19 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
 .bubbleSize i{border:1px solid #576982;background:#e8edf6;border-radius:50%;width:6px;height:6px}
 .bubbleSize i:nth-child(2){width:11px;height:11px}
 .bubbleSize i:nth-child(3){width:17px;height:17px}
-#bubbleCanvas{padding:0 12px 12px}
-#bubbleSvg{width:100%;height:clamp(460px,60vh,740px);display:block;fill:#63748d;font-size:12px}
-#bubbleSvg .xCaption{fill:#233655;font-weight:600;font-size:14px}
+.bubbleCanvas{padding:0 12px 12px}
+.bubbleCanvas svg{width:100%;height:clamp(460px,60vh,740px);display:block;fill:#63748d;font-size:12px}
+.bubbleCanvas svg .xCaption{fill:#233655;font-weight:600;font-size:14px}
 .bubblePoint{outline:none;cursor:pointer}
 .bubblePoint .dot{stroke:#263449;stroke-width:1;fill-opacity:.93}
 .bubblePoint text{fill:#253651;stroke:white;stroke-width:3.5;paint-order:stroke;stroke-linejoin:round;font-weight:500}
 .bubblePoint.active text,.bubblePoint:focus-visible text{fill:#103b9a;font-weight:700}
 .bubblePoint.active .dot,.bubblePoint:focus-visible .dot{stroke:#132a54;stroke-width:2.5}
-#bubbleReadout{gap:14px;justify-content:space-between;border-top:1px solid var(--line);padding:16px 24px;background:#f8faff;border-radius:0 0 14px 14px}
-#bubbleReadout a{color:#244eae;font-weight:600;text-decoration:none;max-width:29%;font-size:16px}
-#bubbleReadout a:hover{text-decoration:underline}
-#bubbleReadout span{color:var(--muted);font-size:12px}
-#bubbleReadout b{color:#172a4b;display:block;font-weight:600;font-size:18px;margin-top:3px}
+.bubbleReadout{gap:14px;justify-content:space-between;border-top:1px solid var(--line);padding:16px 24px;background:#f8faff;border-radius:0 0 14px 14px}
+.bubbleReadout a{color:#244eae;font-weight:600;text-decoration:none;max-width:29%;font-size:16px}
+.bubbleReadout a:hover{text-decoration:underline}
+.bubbleReadout span{color:var(--muted);font-size:12px}
+.bubbleReadout b{color:#172a4b;display:block;font-weight:600;font-size:18px;margin-top:3px}
 .bubbleNotes{margin-top:14px;line-height:1.75;font-size:13px;color:var(--muted)}
 .bubbleNotes summary{cursor:pointer;color:#405879}
 .bubbleNotes p{margin-top:5px}
@@ -318,20 +358,92 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
   .bubbleLegend strong{width:100%}
   .bubbleHeader{gap:10px}
   .bubbleHeader h1{font-size:19px}
-  #bubbleReadout{padding:12px 16px;gap:10px}
+  .bubbleReadout{padding:12px 16px;gap:10px}
 }
 @media(max-width:680px){
   .bubbleHeader{flex-wrap:wrap;padding:14px 0}
   .bubbleHeader h1::after{display:none}
   .bubbleLink{font-size:12px;padding:6px 8px;gap:4px}
-  #bubblePick{font-size:12px;max-width:34%;padding:5px}
+  .bubblePick{font-size:12px;max-width:34%;padding:5px}
   .bubbleScale i{width:66px}
-  #bubbleCanvas{padding:0 1px 10px}
-  #bubbleSvg{font-size:10px;height:540px}
-  #bubbleReadout{display:grid;grid-template-columns:repeat(4,1fr);padding:10px;gap:8px 4px}
-  #bubbleReadout a{grid-column:1/-1;max-width:none;font-size:14px}
-  #bubbleReadout span{font-size:11px}
-  #bubbleReadout b{font-size:14px}
+  .bubbleCanvas{padding:0 1px 10px}
+  .bubbleCanvas svg{font-size:10px;height:540px}
+  .bubbleReadout{display:grid;grid-template-columns:repeat(4,1fr);padding:10px;gap:8px 4px}
+  .bubbleReadout a{grid-column:1/-1;max-width:none;font-size:14px}
+  .bubbleReadout span{font-size:11px}
+  .bubbleReadout b{font-size:14px}
+}
+
+#performanceBoard{margin-top:26px;scroll-margin-top:12px}
+.performanceHeader{display:flex;align-items:center;gap:16px;padding:18px 24px;border-bottom:1px solid var(--line)}
+#performanceCount{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}
+.performanceHeader .bubblePick{margin-left:0;max-width:26%}
+.bubbleScale b:first-of-type{color:#2057be}
+.bubbleScale b:last-of-type{color:#bb283c}
+#performanceSvg{height:clamp(520px,67vh,800px)}
+.bubbleGuide{stroke:#a1aec0;stroke-width:.9;pointer-events:none}
+.bubbleGuide.active{stroke:#123777;stroke-width:1.7}
+.selectedDot{stroke:#132a54;stroke-width:2.5}
+@media(max-width:900px){
+  .performanceHeader{padding:14px;gap:10px;flex-wrap:wrap}
+  .performanceHeader .bubblePick{margin-left:auto;max-width:44%}
+  .performanceHeader .period{order:3;width:100%}
+  .performanceHeader .period button{flex:1}
+  #performanceSvg{height:640px}
+}
+@media(max-width:680px){
+  #jumpPerformance{margin-left:auto}
+  #bubblePick{max-width:100%;width:100%}
+  .performanceHeader{padding:12px 10px}
+  #performanceCount{display:block;margin:3px 0 0}
+  #performanceSvg{height:690px}
+  .bubbleLegend .bubbleScale i{width:66px}
+}
+
+/* Cycle charts */
+#cyclePeriod{display:flex;gap:2px;margin-left:auto;padding:3px;background:#e6ebf3;border-radius:9px}
+#cyclePeriod button{color:#53627b;border-radius:6px;padding:7px 14px;font-size:13px}
+#cyclePeriod button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 4px #223b681a;font-weight:650}
+.cycleCard{padding:22px 24px 16px;margin-bottom:18px}
+.cycleTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cycleTitle time{min-width:148px;text-align:right}
+.cycleTitle h2{font-size:18px;display:flex;align-items:center;gap:11px}
+.cycleTitle h2 span{color:var(--blue);background:#eef3ff;padding:4px 7px;font-size:13px;border-radius:6px}
+.cycleCard time,.cycleCard p{color:var(--muted);font-size:12px;font-weight:400}
+.cycleCard p{border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+.cycleLegend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px 0 10px}
+.cycleLegend button{color:var(--ink);text-align:left;display:flex;align-items:baseline;gap:3px 9px;flex-wrap:wrap;padding:6px 12px;border-radius:7px;background:#f7f9fc}
+.cycleLegend button:hover{background:#f0f4fb}
+.cycleLegend button[aria-pressed=false]{opacity:.42}
+.cycleLegend button[aria-pressed=false] span{text-decoration:line-through}
+.cycleLegend span{display:flex;align-items:center;gap:6px;font-size:13px;width:100%;font-weight:600}
+.cycleLegend span::before{content:"";width:17px;height:3px;background:currentColor;border-radius:3px}
+.cycleLegend strong{font-size:21px;letter-spacing:-.4px}
+.cyclePlot{position:relative;margin:2px 0 10px}
+.cyclePlot canvas{width:100%;height:clamp(290px,40vh,450px);display:block;cursor:crosshair;touch-action:pan-y}
+.cyclePlot i{position:absolute;top:14px;bottom:32px;border-left:1px dashed #172f58;pointer-events:none}
+@media(max-width:1000px){
+  .heading{flex-wrap:wrap;gap:10px}
+  #moves{order:3;width:100%;padding:0;border:0}
+  .cycleLegend button{padding:6px 8px}
+  .cycleLegend strong{font-size:17px}
+}
+@media(max-width:760px){
+  .cycleCard{padding:14px 9px 12px}
+  .cycleTitle h2{font-size:16px;gap:6px}
+  .cycleTitle time{width:100%;text-align:left}
+  .cycleLegend{grid-template-columns:repeat(2,1fr);padding:10px 0;gap:5px}
+  .cycleLegend button{gap:2px 6px}
+  .cycleLegend span{font-size:12px}
+  .cycleLegend span::before{width:11px}
+  .cycleLegend time{font-size:10px}
+  .cyclePlot canvas{height:270px}
+  #cyclePeriod{width:100%;margin-left:0}
+  #cyclePeriod button{flex:1;padding:6px 4px}
+  .cycleHeader{flex-wrap:wrap}
+  .heading h1::after{display:none}
+  .heading .period{order:4;width:100%}
+  .heading .period button{flex:1}
 }
 
 </style>
@@ -345,6 +457,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <symbol id="expand" viewBox="0 0 20 20"><path d="M3 10h14M6 6l4-4 4 4M6 14l4 4 4-4"/></symbol>
     <symbol id="collapse" viewBox="0 0 20 20"><path d="M3 10h14M6 2l4 4 4-4M6 18l4-4 4 4"/></symbol>
     <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.6"/><path d="m13 13 4 4"/></symbol>
+    <symbol id="star" viewBox="0 0 20 20"><path d="m10 1.8 2.55 5.15 5.7.83-4.13 4.02.98 5.68L10 14.8l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83Z" stroke-linejoin="round"/></symbol>
     <symbol id="info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8v.3"/></symbol>
     <symbol id="time" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8h15M6 2v3m8-3v3"/></symbol>
   </defs>
@@ -357,7 +470,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <span class="category">多资产信号</span>
     <span id="preview" hidden>历史快照 · 非实时</span>
     <div class="tools">
-      <span class="asof"><svg class="icon"><use href="#time"/></svg><span>数据截至</span><time id="asof">—</time></span>
+      <span class="asof"><svg class="icon"><use href="#time"/></svg><span>数据更新日</span><time id="asof">—</time></span>
       <button id="infoButton" aria-label="口径说明"><svg class="icon"><use href="#info"/></svg><span>口径说明</span></button>
     </div>
   </div>
@@ -368,6 +481,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <div class="heading">
       <h1>操作速览</h1>
       <a class="bubbleLink" href="#bubbles"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="12" r="5" fill="#3168cc"/><circle cx="14" cy="5" r="4" fill="#d9504c"/><circle cx="15" cy="15" r="2.5" fill="#92aace"/></svg>气泡图</a>
+      <a class="bubbleLink" href="#cycles"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path d="M1 13Q5 1 10 10T19 6" stroke="#285ccc"/><path d="M1 7Q5 18 10 12T19 13" stroke="#d9504c"/></svg>周期图</a>
       <div id="moves"></div>
       <div class="period" role="group" aria-label="统计区间"></div>
     </div>
@@ -376,9 +490,14 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
         <div id="filters" role="group" aria-label="按资产总信号筛选"></div>
         <div class="controls">
           <label class="query"><svg class="icon"><use href="#search"/></svg><input id="query" type="search" placeholder="搜索资产" aria-label="搜索资产" autocomplete="off"></label>
+          <div class="watchControls">
+            <button id="watchToggle" hidden aria-pressed="false"><svg class="icon"><use href="#star"/></svg>仅看自选 <span id="watchCount"></span></button>
+            <button id="watchEdit" aria-haspopup="dialog" aria-controls="watchDialog"><svg class="icon"><use href="#star"/></svg>自选资产</button>
+          </div>
           <button id="toggleAll" class="outline"></button>
         </div>
       </div>
+      <p id="watchWarning" role="status" hidden>浏览器无法保存自选，当前选择仅在本次打开页面时有效。</p>
       <div class="tablebox">
         <table aria-label="资产信号与历史业绩">
           <thead id="tableHead"></thead>
@@ -394,7 +513,8 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <div class="bubbleHeader">
       <a href="#overview" class="bubbleLink">← 操作速览</a>
       <h1>资产气泡图</h1>
-      <select id="bubblePick" aria-label="定位资产"></select>
+      <button class="bubbleLink" id="jumpPerformance">策略表现 ↓</button>
+      <select id="bubblePick" class="bubblePick" aria-label="定位资产"></select>
     </div>
     <div class="board bubbleBoard">
       <div class="bubbleLegend">
@@ -402,13 +522,45 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
         <span class="bubbleSize"><i></i><i></i><i></i>波动率 Z 值越低，气泡越大</span>
         <span class="bubbleScale">与风险平价组合的相关系数 <b>−1</b><i></i><b>+1</b></span>
       </div>
-      <div id="bubbleCanvas"><svg id="bubbleSvg" role="group" aria-label="横轴为综合信号，纵轴为截面动量。选择气泡查看读数。"></svg></div>
-      <div id="bubbleReadout" aria-live="polite"></div>
+      <div class="bubbleCanvas"><svg id="bubbleSvg" role="group" aria-label="横轴为综合信号，纵轴为截面动量。选择气泡查看读数。"></svg></div>
+      <div id="bubbleReadout" class="bubbleReadout" aria-live="polite"></div>
     </div>
     <details class="bubbleNotes"><summary>计算口径与风险平价组合</summary>
       <p>横轴取总表中各资产的最新总信号，纵轴按看板资产近 240 日收益率从低到高排名，同收益取平均名次。虚线标出两个维度的 50% 水平。</p>
       <p>用 60 日跨度的 EWMA 计算年化波动率，再与自身过去 240 日的均值和标准差比较。气泡面积随波动率 Z 值降低而线性增大。</p>
       <p>标普500、沪深300、伦敦金现、30年国债各承担 25% 的风险。每个交易日用此前 240 期日收益的协方差确定组合权重。颜色表示资产与该组合最近 240 期日收益的皮尔逊相关系数，负相关为蓝色，零附近为浅灰色，正相关越高红色越深。</p>
+    </details>
+    <article class="board bubbleBoard" id="performanceBoard">
+      <div class="performanceHeader">
+        <h2>策略表现 <span id="performanceCount"></span></h2>
+        <div class="period" role="group" aria-label="策略表现区间"></div>
+        <select id="performancePick" class="bubblePick" aria-label="定位资产总信号"></select>
+      </div>
+      <div class="bubbleLegend">
+        <strong>信息比率 <span>· 纵轴</span></strong>
+        <span class="bubbleSize"><i></i><i></i><i></i>年化收益率越高，气泡越大</span>
+        <span class="bubbleScale">换手率 <b>低</b><i></i><b>高</b></span>
+      </div>
+      <div class="bubbleCanvas"><svg id="performanceSvg" role="group" aria-label="各资产总信号的 Calmar 和信息比率，面积表示年化收益率，颜色表示换手率。"></svg></div>
+      <div id="performanceReadout" class="bubbleReadout" aria-live="polite"></div>
+    </article>
+    <details class="bubbleNotes"><summary>策略表现与换手率口径</summary>
+      <p>每项资产只取总信号策略。横轴 Calmar 为年化收益率除以最大回撤绝对值，纵轴信息比率以半仓持有该资产为基准。区间与操作速览同步，历史不足时使用已有样本。</p>
+      <p>气泡面积按所选区间内各资产年化收益率的最小值至最大值线性放大，负收益按原值排序。颜色按年化单边换手率的截面分位映射，最低为深蓝，中位附近为浅灰，最高为深红。指标缺失的资产不绘制。</p>
+    </details>
+  </section>
+  <section id="cycles" hidden>
+    <div class="bubbleHeader cycleHeader">
+      <a href="#overview" class="bubbleLink">← 操作速览</a>
+      <h1>周期图</h1>
+      <div id="cyclePeriod" role="group" aria-label="周期图区间"></div>
+    </div>
+    <div id="cycleError" class="notice" hidden></div>
+    <div id="cyclePlots"></div>
+    <details class="bubbleNotes"><summary>指标口径与时间对齐</summary>
+      <p>美股周期/防御（sector_cycle）为美股周期行业与防御行业两个风险平价组合的净值比。比值上升说明周期行业相对走强。</p>
+      <p>金融条件指数（FCI）汇总股市、黄金、美元、波动率、美债利率和信用指标。各项以 2,400 日滚动标准分数衡量，至少 3 项有效时按可用权重汇总。FCI 越高，金融条件越紧。</p>
+      <p>美国 ISM 制造业 PMI、非季调 CPI 同比、季调失业率按所属月末绘制，缺报处断开。日期表示数据所属期，不代表公布日。倒序轴保留原值。点选图例可隐藏或恢复曲线。</p>
     </details>
   </section>
   <section id="detail" hidden>
@@ -441,6 +593,21 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <p class="caption">两图共用日期轴，移动指针、轻触或使用方向键可同步读数。净值起点为 1，相对净值为策略净值除以半仓基准净值。价格按对数刻度显示。</p>
   </section>
 </main>
+<dialog id="watchDialog" aria-labelledby="watchTitle" aria-describedby="watchHint">
+  <h2 id="watchTitle" tabindex="-1" autofocus>自选资产</h2>
+  <p id="watchHint">仅筛选信号总表，自选名单保存在当前浏览器。</p>
+  <div class="watchTools">
+    <label class="query"><svg class="icon"><use href="#search"/></svg><input id="watchSearch" type="search" placeholder="搜索资产" aria-label="搜索自选候选资产" autocomplete="off"></label>
+    <button class="link" id="watchAll">全选</button>
+    <button class="link" id="watchClear">清空</button>
+  </div>
+  <div id="watchList" role="group" aria-label="选择资产"></div>
+  <div class="watchFoot">
+    <span id="watchTotal" aria-live="polite"></span>
+    <button id="watchCancel">取消</button>
+    <button id="watchApply">应用自选</button>
+  </div>
+</dialog>
 <dialog id="notes" aria-labelledby="noteTitle">
   <form method="dialog"><button aria-label="关闭说明">×</button></form>
   <h2 id="noteTitle">指标口径</h2>
@@ -457,7 +624,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <dd>红色底纹表示偏多，蓝色表示偏空，离中性越远颜色越深。竖线仅标出最近两次跨越 50% 的切换，跳过中性点和缺失值。区间外的标记只列日期。合成、动量总行与纯价格信号不叠加指标。</dd>
   </dl>
 </dialog>
-<script src="./data.js?v=1798457345169257-2-mmmcmmmrccmmmmmmmmmmmmmmmmmm-bubble"></script>
+<script src="./data.js?v=1798713357449733-2-mmmcmmmrccmmmmmmmmmmmmmmmmmm-cycles-2"></script>
 <script>
 "use strict";
 window.renderSignalCharts = function(raw,row,period) {
@@ -658,9 +825,8 @@ window.renderSignalCharts = function(raw,row,period) {
 "use strict";
 
 // Area follows the summary chart's 80–1200 scale; labels can move but points never do.
-window.createBubbleView = function(assets) {
+window.createBubbleView = function(assets,getYears) {
   const byId = id => document.getElementById(id);
-  const svg = byId("bubbleSvg"), pick = byId("bubblePick"), readout = byId("bubbleReadout");
   if (!assets.every(a => a.bubble)) {
     document.querySelector(".bubbleLink").hidden = true;
     return null;
@@ -674,7 +840,7 @@ window.createBubbleView = function(assets) {
     "大商所豆粕期货价格指数":"豆粕期货","上期有色金属指数":"上期有色",
     "美元兑离岸人民币":"美元 / 离岸人民币","上证10年国债":"上证10年债"
   };
-  const zs=assets.map(a=>a.bubble.z), lo=Math.min(...zs), hi=Math.max(...zs);
+
   const percent = n => n.toFixed(2)+"%";
   const signed = n => (n>0?"+":"")+n.toFixed(2);
   const color = n => {
@@ -688,93 +854,167 @@ window.createBubbleView = function(assets) {
     parent.appendChild(el);
     return el;
   };
-  const groups=new Map();
+  const performance = a => a.rows[0].windows[getYears()];
+  const available = a => {
+    const w=performance(a);
+    return w && [w.calmar,w.ir,w.turn,w.ann].every(Number.isFinite);
+  };
+  // Keep both charts on the same asset, regardless of which selector was used.
+  const charts = ["bubble","performance"].map(prefix=>{
+    const chart={svg:byId(prefix+"Svg"),pick:byId(prefix+"Pick"),readout:byId(prefix+"Readout"),
+      perf:prefix==="performance",groups:new Map()};
+    for(const a of assets)chart.pick.add(new Option(a.name,a.id));
+    chart.pick.onchange=()=>highlight(assets.find(a=>a.id===chart.pick.value));
+    return chart;
+  });
   let current=assets.find(a=>a.name==="标普500") || assets[0];
-  for(const a of assets)pick.add(new Option(a.name,a.id));
-  function describe(a){
+  function describe(a,perf){
+    if(perf){
+      if(!available(a))return [["所选区间","指标不完整"]];
+      const w=performance(a);
+      return [["Calmar",w.calmar.toFixed(2)],["信息比率",w.ir.toFixed(2)],
+              ["年化收益率",percent(w.ann*100)],["年化换手率",w.turn.toFixed(2)+"×"]];
+    }
     const b=a.bubble;
     return [["综合信号",percent(a.rows[0].signal*100)],["动量分位",percent(b.rank)],
             ["波动率 Z 值",signed(b.z)],["组合相关系数",signed(b.corr)]];
   }
   function highlight(a){
     current=a;
-    pick.value=a.id;
-    for(const [asset,g] of groups)g.classList.toggle("active",asset===a);
-    readout.replaceChildren();
-    const link=document.createElement("a");
-    link.href="#"+a.id+"/"+a.rows[0].key;
-    link.textContent=a.name+" ↗";
-    link.title="查看净值和信号详情";
-    readout.appendChild(link);
-    for(const [label,value] of describe(a)){
-      const item=document.createElement("span"), number=document.createElement("b");
-      item.textContent=label;
-      number.textContent=value;
-      item.appendChild(number);
-      readout.appendChild(item);
+    for(const {svg,groups,pick,readout,perf} of charts){
+      pick.value=a.id;
+      for(const [asset,{g,guide}] of groups){
+        g.classList.toggle("active",asset===a);
+        guide?.classList.toggle("active",asset===a);
+      }
+      // Show the selected bubble even when another asset is at the same coordinates.
+      svg.querySelector(".bubbleFocus")?.remove();
+      const selected=groups.get(a);
+      if(perf && selected){
+        const overlay=make(svg,"g",{class:"bubbleFocus","pointer-events":"none","aria-hidden":"true"});
+        if(selected.guide)overlay.appendChild(selected.guide.cloneNode());
+        const dot=selected.g.querySelector(".dot").cloneNode();
+        dot.setAttribute("class","selectedDot");
+        overlay.appendChild(dot);
+      }
+      readout.replaceChildren();
+      const link=document.createElement("a");
+      link.href="#"+a.id+"/"+a.rows[0].key;
+      link.textContent=a.name+" ↗";
+      link.title="查看净值和信号详情";
+      readout.appendChild(link);
+      for(const [label,value] of describe(a,perf)){
+        const item=document.createElement("span"), number=document.createElement("b");
+        item.textContent=label;
+        number.textContent=value;
+        item.appendChild(number);
+        readout.appendChild(item);
+      }
     }
   }
-  pick.onchange=()=>highlight(assets.find(a=>a.id===pick.value));
-  function draw(){
+  function axis(values,count){
+    let min=Math.min(...values),max=Math.max(...values);
+    const pad=(max-min)*.07 || Math.max(.1,Math.abs(min)*.1);
+    min-=pad;max+=pad;
+    const raw=(max-min)/count, power=10**Math.floor(Math.log10(raw));
+    const step=[1,2,2.5,5,10].reduce((best,n)=>
+      Math.abs(raw/power-n)<Math.abs(raw/power-best)?n:best)*power;
+    const ticks=[];
+    for(let i=Math.ceil(min/step);i<=Math.floor(max/step);i++)ticks.push(+(i*step).toPrecision(8));
+    return {ticks,ratio:v=>(v-min)/(max-min)};
+  }
+  function drawChart({svg,perf,groups}){
     const W=svg.clientWidth,H=svg.clientHeight;
     if(!W||!H)return;
     svg.replaceChildren();
     groups.clear();
+    const list=perf?assets.filter(available):assets;
+    if(perf)byId("performanceCount").textContent=list.length+" 项资产 · 仅总信号";
+    if(!list.length){
+      make(svg,"text",{x:W/2,y:H/2,"text-anchor":"middle"},"所选区间没有完整的策略指标");
+      return;
+    }
     const mobile=W<620, font=mobile?11:W<950?12:13;
     const scale=Math.max(.53,Math.min(1,W/950,H/510));
-    const left=mobile?50:66,right=W-(mobile?20:40),top=mobile?22:32,bottom=H-(mobile?58:64);
-    const X=v=>left+v*(right-left)/100, Y=v=>bottom-v*(bottom-top)/100;
-    const step=mobile?25:10;
-    for(let n=0;n<=100;n+=step){
-      const style=n===50?{stroke:"#97a7be","stroke-dasharray":"5 5","stroke-width":1.3}:{stroke:"#e8edf4"};
-      make(svg,"line",{x1:X(n),x2:X(n),y1:top,y2:bottom,...style});
-      make(svg,"line",{x1:left,x2:right,y1:Y(n),y2:Y(n),...style});
-      make(svg,"text",{x:X(n),y:bottom+30,"text-anchor":"middle"},n+"%");
-      make(svg,"text",{x:left-(mobile?15:26),y:Y(n)+4,"text-anchor":"end"},n+"%");
+    const left=mobile?49:66,right=W-(mobile?20:40),top=mobile?22:32,bottom=H-(mobile?58:64);
+    const n=mobile?4:10;
+    const fixed={ticks:Array.from({length:n+1},(_,i)=>i*100/n),ratio:v=>v/100};
+    const horizontal=perf?axis(list.map(a=>performance(a).calmar),n):fixed;
+    const vertical=perf?axis(list.map(a=>performance(a).ir),8):fixed;
+    const X=v=>left+horizontal.ratio(v)*(right-left), Y=v=>bottom-vertical.ratio(v)*(bottom-top);
+    const style=v=>v===(perf?0:50)?{stroke:"#97a7be","stroke-dasharray":"5 5","stroke-width":1.3}:{stroke:"#e8edf4"};
+    const tick=v=>perf?String(v):v+"%";
+    for(const v of horizontal.ticks){
+      make(svg,"line",{x1:X(v),x2:X(v),y1:top,y2:bottom,...style(v)});
+      make(svg,"text",{x:X(v),y:bottom+30,"text-anchor":"middle"},tick(v));
     }
-    make(svg,"text",{x:(left+right)/2,y:H-5,"text-anchor":"middle",class:"xCaption"},"综合信号");
-    const points=assets.map(a=>{
-      const b=a.bubble, area=80+(hi===lo?0:(hi-b.z)/(hi-lo))*1120;
-      return {a,x:X(a.rows[0].signal*100),y:Y(b.rank),r:Math.sqrt(area/Math.PI)*scale,label:short[a.name]||a.name};
+    for(const v of vertical.ticks){
+      make(svg,"line",{x1:left,x2:right,y1:Y(v),y2:Y(v),...style(v)});
+      make(svg,"text",{x:left-(mobile?13:22),y:Y(v)+4,"text-anchor":"end"},tick(v));
+    }
+    make(svg,"text",{x:(left+right)/2,y:H-5,"text-anchor":"middle",class:"xCaption"},perf?"Calmar":"综合信号");
+    const sizes=list.map(a=>perf?performance(a).ann:-a.bubble.z);
+    const lo=Math.min(...sizes),hi=Math.max(...sizes);
+    const turns=perf?list.map(a=>performance(a).turn).sort((a,b)=>a-b):[];
+    // Midrank for ties, with the two ends of the turnover scale at -1 and +1.
+    const rank=t=>turns.length<2?0:(turns.indexOf(t)+turns.lastIndexOf(t))/(turns.length-1)-1;
+    const points=list.map((a,i)=>{
+      const w=perf?performance(a):null;
+      const x=X(perf?w.calmar:a.rows[0].signal*100),y=Y(perf?w.ir:a.bubble.rank);
+      const area=80+(hi===lo ? .5 : (sizes[i]-lo)/(hi-lo))*1120;
+      return {a,x,y,r:Math.sqrt(area/Math.PI)*scale,label:short[a.name]||a.name,
+              fill:color(perf?rank(w.turn):a.bubble.corr)};
     }).sort((a,b)=>b.r-a.r);
     const guides=make(svg,"g",{"pointer-events":"none"});
     const positions=[];
-    // Try both sides at several offsets, penalizing overlap with points and earlier labels.
     const measure=document.createElement("canvas").getContext("2d");
     measure.font="500 "+font+"px "+getComputedStyle(svg).fontFamily;
-    for(const p of points){
-      const {a,x,y,r,label}=p;
-      const width=measure.measureText(label).width+6, h=font+6;
+    // Search outward from each fixed data point. Dense clusters need both horizontal
+    // and vertical offsets, especially when a short window has a Calmar outlier.
+    for(const {a,x,y,r,label,fill} of points){
+      const width=measure.measureText(label).width+7,h=font+6;
       let best;
-      for(const side of [1,-1]){
-        for(let i=0;i<=18;i++){
-          const dy=Math.ceil(i/2)*(i%2?1:-1)*h*.6;
-          const cx=x+side*(width/2+5+(Math.abs(dy)>r+6?0:r));
-          const cy=y+dy;
-          const l=cx-width/2,t=cy-h/2,u=l+width,b=t+h;
-          if(l<left-9||u>W-3||t<1||b>bottom+17)continue;
-          let score=Math.abs(dy)+(side<0?1:0);
-          for(const q of positions){
-            if(l<q.u&&u>q.l&&t<q.b&&b>q.t)score+=1000;
+      function consider(cx,cy){
+        const l=cx-width/2,t=cy-h/2,u=l+width,b=t+h;
+        if(l<left-8||u>W-3||t<1||b>bottom+12)return;
+        const ax=Math.max(l,Math.min(u,x)),ay=Math.max(t,Math.min(b,y));
+        let score=Math.hypot(ax-x,ay-y)+.17*Math.hypot(cx-x,cy-y);
+        if(best && score>=best.score)return;
+        if(positions.some(q=>l<q.u&&u>q.l&&t<q.b&&b>q.t))return;
+        for(const q of points){
+          const d=Math.hypot(Math.max(l-q.x,0,q.x-u),Math.max(t-q.y,0,q.y-b));
+          if(d<q.r+1)score+=500;
+        }
+        if(!best||score<best.score)best={l,t,u,b,cx,cy,ax,ay,score};
+      }
+      for(let d=0;d<Math.max(W,H);d+=h*.6){
+        if(best && d>best.score+width/2+r)break;
+        for(const side of [1,-1]){
+          const cx=x+side*(width/2+r+4+d);
+          consider(cx,y);
+          for(const dir of [1,-1]){
+            consider(x+side*(width/2+r+4),y+dir*d);
+            consider(x+side*d,y+dir*(r+h/2+3+d));
+            consider(x+side*(width/2+r+4+d),y+dir*d*.5);
           }
-          for(const q of points){
-            const d=Math.hypot(Math.max(l-q.x,0,q.x-u),Math.max(t-q.y,0,q.y-b));
-            if(d<q.r+2)score+=300;
-          }
-          if(!best||score<best.score)best={l,t,u,b,cx,cy,score};
+          consider(x,y+side*(r+h/2+3+d));
         }
       }
-      const pos=best||{cx:Math.max(left+width/2,Math.min(x,W-width/2-3)),cy:y-r-9};
-      if(best)positions.push(best);
-      if(Math.abs(pos.cy-y)>6){
-        make(guides,"line",{x1:x,y1:y,x2:pos.cx+(x<pos.cx?-1:1)*width/2,y2:pos.cy,stroke:"#9daec2"});
+      if(!best||best.score>45){
+        for(let cy=h/2+1;cy<bottom+12-h/2;cy+=h/2){
+          for(let cx=left+width/2-8;cx<W-width/2-3;cx+=12)consider(cx,cy);
+        }
       }
+      const pos=best||{cx:Math.max(left+width/2,Math.min(x,W-width/2-3)),cy:y-r-9,ax:x,ay:y-r};
+      if(best)positions.push(best);
+      const guide=Math.hypot(pos.ax-x,pos.ay-y)>r+6?
+        make(guides,"line",{x1:x,y1:y,x2:pos.ax,y2:pos.ay,class:"bubbleGuide"}):null;
       const g=make(svg,"g",{class:"bubblePoint",tabindex:0,role:"button",
-        "aria-label":a.name+" "+describe(a).map(v=>v.join(" ")).join("，")});
+        "aria-label":a.name+" "+describe(a,perf).map(v=>v.join(" ")).join("，")});
       make(g,"circle",{cx:x,cy:y,r:Math.max(r,11),fill:"transparent"});
-      make(g,"circle",{cx:x,cy:y,r,fill:color(a.bubble.corr),class:"dot"});
+      make(g,"circle",{cx:x,cy:y,r,fill,class:"dot"});
       make(g,"text",{x:pos.cx,y:pos.cy+font*.35,"font-size":font,"text-anchor":"middle"},label);
-      groups.set(a,g);
+      groups.set(a,{g,guide});
       g.onpointerenter=e=>{if(e.pointerType==="mouse")highlight(a)};
       g.onfocus=g.onclick=()=>highlight(a);
       g.onkeydown=e=>{
@@ -782,10 +1022,222 @@ window.createBubbleView = function(assets) {
         if(e.key===" "){e.preventDefault();highlight(a)}
       };
     }
+  }
+  function draw(){
+    charts.forEach(drawChart);
     highlight(current);
   }
-  new ResizeObserver(draw).observe(svg);
+  byId("jumpPerformance").onclick=()=>byId("performanceBoard").scrollIntoView({block:"start"});
+  const resize=new ResizeObserver(draw);
+  for(const c of charts)resize.observe(c.svg);
   return draw;
+};
+
+"use strict";
+window.createCycleView = function(series, asOf) {
+  const host = document.getElementById("cyclePlots");
+  const periods = document.getElementById("cyclePeriod");
+  const day = 86400000, end = Date.parse(asOf);
+  const iso = t => new Date(t).toISOString().slice(0,10);
+  const specs = {
+    sector_cycle: ["美股周期/防御", "#225ad0", 3],
+    fci: ["金融条件指数", "#cf3946", 3, "倒序"],
+    spx: ["标普 500", "#25344b", 2, "对数"],
+    ief: ["7–10 年美债 ETF", "#c36910", 2, "对数"],
+    pmi: ["ISM 制造业 PMI", "#774635", 1],
+    cpi: ["CPI 同比", "#d0690d", 1, "%"],
+    jobless: ["失业率", "#566c8a", 1, "倒序%"]
+  };
+  const configs = [
+    ["美股周期/防御、金融条件与股债市场", ["sector_cycle","fci","spx","ief"], "点击标普 500 或美债 ETF 图例可显示价格曲线，各用独立对数轴。金融条件指数向上表示宽松。", ["spx","ief"]],
+    ["美股周期/防御与美国经济", ["sector_cycle","pmi","jobless","cpi"], "美股周期/防御比值上升表示周期行业相对走强。失业率向上表示就业改善。"],
+    ["金融条件与美国经济", ["fci","pmi","jobless","cpi"], "金融条件指数与失业率均为倒序。虚线对应 FCI 0 和 PMI 50。"]
+  ];
+  for (const [key,line] of Object.entries(series)) {
+    line.times = line.dates.map(Date.parse);
+    const [name,color,precision,unit=""] = specs[key];
+    Object.assign(line,{name,color,precision,monthly:["pmi","jobless","cpi"].includes(key),
+      log:unit==="对数",invert:unit.includes("倒序"),pct:unit.includes("%")});
+  }
+  let years=10, active=null;
+  const cards = configs.map(([title,keys,note,hidden=[]],i)=>{
+    const node=document.createElement("article");
+    node.className="board cycleCard";
+    node.innerHTML='<div class="cycleTitle"><h2><span>0'+(i+1)+'</span>'+title+'</h2><time></time></div>'+
+      '<div class="cycleLegend"></div><div class="cyclePlot"><canvas tabindex="0" aria-label="'+title+
+      '，按左右键查看读数"></canvas><i hidden></i></div><p>'+note+'</p>';
+    host.appendChild(node);
+    const canvas=node.querySelector("canvas"), rule=node.querySelector("i");
+    const lines=keys.map(key=>{
+      const s=series[key], btn=document.createElement("button");
+      btn.style.setProperty("--ink",s.color);
+      const on=!hidden.includes(key);
+      btn.setAttribute("aria-pressed",String(on));
+      btn.innerHTML='<span>'+s.name+(s.invert?" ↓":s.log?" · 对数":"")+'</span><strong></strong><time></time>';
+      node.querySelector(".cycleLegend").appendChild(btn);
+      const line={...s, key, value:btn.querySelector("strong"),stamp:btn.querySelector("time"),on};
+      btn.onclick=()=>{
+        if(line.on && lines.filter(l=>l.on).length===1)return;
+        line.on=!line.on;
+        btn.setAttribute("aria-pressed",String(line.on));
+        drawAll();
+      };
+      return line;
+    });
+    const card={node,canvas,lines,rule,date:node.querySelector(".cycleTitle time")};
+    function locate(e){
+      const x=e.clientX-canvas.getBoundingClientRect().left;
+      const ratio=Math.max(0,Math.min(1,(x-card.left)/card.width));
+      readAll(Math.round((card.start+ratio*(end-card.start))/day)*day);
+    }
+    canvas.onpointermove=locate;
+    canvas.onpointerdown=locate;
+    canvas.onpointerleave=e=>{if(e.pointerType==="mouse")readAll(null)};
+    canvas.onkeydown=e=>{
+      if(e.key==="Escape")readAll(null);
+      if(["ArrowLeft","ArrowRight"].includes(e.key)){
+        e.preventDefault();
+        readAll(Math.max(card.start,Math.min(end,(active??end)+(e.key==="ArrowLeft"?-day:day))));
+      }
+    };
+    canvas.onblur=()=>readAll(null);
+    return card;
+  });
+  function until(times,t){
+    let a=0,b=times.length;
+    while(a<b){
+      const mid=(a+b)>>1;
+      if(times[mid]<=t)a=mid+1;else b=mid;
+    }
+    return a-1;
+  }
+  function readAll(t){
+    active=t;
+    for(const c of cards){
+      const at=t??end;
+      c.rule.hidden=t===null || t<c.start;
+      if(!c.rule.hidden)c.rule.style.left=c.x(t)+"px";
+      c.date.textContent=t===null?iso(c.start)+" — "+asOf:iso(t);
+      for(const l of c.lines){
+        let j=until(l.times,at);
+        if(t===null)while(j>=0 && l.values[j]==null)j--;
+        const ok=j>=0 && l.times[j]>=c.start;
+        l.value.textContent=ok && l.values[j]!=null ? l.values[j].toFixed(l.precision)+(l.pct?"%":"") : "—";
+        l.stamp.textContent=ok?l.dates[j].slice(0,l.monthly?7:10):"";
+      }
+    }
+  }
+  // Four independent scales share the same grid. Only prices use log distance.
+  function scale(l,paired){
+    const transform=l.log?Math.log:x=>x;
+    let low=Infinity, high=-Infinity;
+    for(let j=l.first;j<l.values.length;j++){
+      if(l.values[j]==null)continue;
+      const v=transform(l.values[j]);
+      low=Math.min(low,v);high=Math.max(high,v);
+    }
+    if(low===Infinity)return null;
+    const ref=l.key==="pmi"?50:0;
+    const center=paired&&(l.key==="fci"||l.key==="pmi")?ref:(low+high)/2;
+    const half=Math.max(center-low,high-center,1e-4)*1.09;
+    const y=v=>.5+(l.invert?1:-1)*(transform(v)-center)/(2*half);
+    const tick=r=>{
+      let v=center+(l.invert?1:-1)*(r-.5)*2*half;
+      if(l.log)v=Math.exp(v);
+      const digits=l.log?(v>=200?0:1):half<.1?3:half<1?2:1;
+      return (+v.toFixed(digits))+(l.pct?"%":"");
+    };
+    return {y,tick};
+  }
+  function draw(c){
+    const {canvas,lines}=c;
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+    if(!w || !h)return;
+    const small=w<600, gap=small?36:56, left=gap*2, width=w-left*2, top=14, height=h-top-32;
+    const startDate=new Date(end);
+    startDate.setUTCFullYear(startDate.getUTCFullYear()-years);
+    const start=Math.max(years?+startDate:0,lines[0].times[0]);
+    const x=t=>left+width*(t-start)/(end-start);
+    Object.assign(c,{start,left,width,x});
+    canvas.width=Math.round(dpr*w);canvas.height=Math.round(dpr*h);
+    const ctx=canvas.getContext("2d");
+    ctx.scale(dpr,dpr);
+    ctx.font=(small?"10":"12")+'px "Segoe UI",sans-serif';
+    ctx.textBaseline="middle";
+    function stroke(x1,y1,x2,y2,color){
+      ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+    const ticks=small?4:6;
+    for(let i=0;i<=ticks;i++){
+      const y=top+height*i/ticks;
+      stroke(left,y,w-left,y,"#e2e8f2");
+    }
+    const n=Math.max(2,Math.floor(width/(small?64:100)));
+    ctx.textAlign="center";
+    for(let i=0;i<=n;i++){
+      const t=start+(end-start)*i/n;
+      stroke(x(t),top,x(t),top+height,"#eff2f8");
+      ctx.fillStyle="#60708b";
+      ctx.fillText(iso(t).slice(0,7),x(t),h-13);
+    }
+    const paired=lines[0].key==="fci";
+    if(paired){
+      ctx.setLineDash([5,4]);
+      stroke(left,top+height/2,w-left,top+height/2,"#8596ad");
+      ctx.setLineDash([]);
+    }
+    lines.forEach((l,i)=>{
+      if(!l.on)return;
+      l.first=until(l.times,start-1)+1;
+      const axis=scale(l,paired);
+      if(!axis)return;
+      const onLeft=i<2, offset=(i%2)*gap+(small?4:9);
+      ctx.textAlign=onLeft?"right":"left";
+      ctx.fillStyle=l.color;
+      for(let k=0;k<=ticks;k++){
+        ctx.fillText(axis.tick(k/ticks),onLeft?left-offset:w-left+offset,top+height*k/ticks,gap-3);
+      }
+      ctx.strokeStyle=l.color;
+      ctx.lineWidth=small?1.25:l.monthly?1.95:1.55;
+      ctx.lineJoin="round";
+      ctx.beginPath();
+      let move=true,last=null;
+      for(let j=l.first;j<l.times.length;j++){
+        if(l.values[j]==null){move=true;continue}
+        const xx=x(l.times[j]), yy=top+height*axis.y(l.values[j]);
+        if(move)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+        move=false;last=[xx,yy];
+      }
+      ctx.stroke();
+      if(last){
+        ctx.beginPath();ctx.arc(...last,3.4,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="white";ctx.lineWidth=1;ctx.stroke();
+      }
+    });
+  }
+  function drawAll(){
+    if(!host.clientWidth)return;
+    cards.forEach(draw);readAll(null);
+  }
+  for(const y of [1,3,5,10,0]){
+    const button=document.createElement("button");
+    button.textContent=y?"近"+y+"年":"全部";
+    button.setAttribute("aria-pressed",String(years===y));
+    button.onclick=()=>{
+      years=y;
+      for(const b of periods.children)b.setAttribute("aria-pressed",String(b===button));
+      drawAll();
+    };
+    periods.appendChild(button);
+  }
+  // Changing the cursor label can wrap a heading. Resize only for plot size changes.
+  const resize=new ResizeObserver(()=>{
+    if(!host.clientWidth)return;
+    cards.forEach(draw);
+    readAll(active);
+  });
+  for(const card of cards)resize.observe(card.canvas);
+  return drawAll;
 };
 
 "use strict";
@@ -819,8 +1271,82 @@ window.createBubbleView = function(assets) {
     a.rows.filter(row=>row.key.startsWith(key+"."));
   const rootTag = a=>tag(a,a.rows[0].key);
   const rowSide = a => side(a.rows[0].signal,.5);
-  const matches = () => assets.filter(a => a.name.toLowerCase().includes(state.search));
+  // Both Pages sites share an origin. Keep their choices separate and independent of data refreshes.
+  const watchKey = "macro-vector.watchlist." + (data.preview ? "preview" : "live");
+  let watchIds = new Set(), onlyWatch = false;
+  try{
+    const saved = JSON.parse(localStorage.getItem(watchKey));
+    if(Array.isArray(saved?.ids)){
+      watchIds = new Set(saved.ids.filter(id=>assetOf(id)));
+      onlyWatch = watchIds.size > 0 && saved.active === true;
+    }
+  }catch{} // Storage can be blocked, including for local files.
+  const matches = () => assets.filter(a => (!onlyWatch || watchIds.has(a.id)) && a.name.toLowerCase().includes(state.search));
   const visible = () => matches().filter(a => state.filter==="all" || state.filter===rowSide(a));
+  function syncWatch(){
+    $("watchToggle").hidden = !watchIds.size;
+    $("watchToggle").setAttribute("aria-pressed", String(onlyWatch));
+    $("watchCount").textContent = watchIds.size;
+    $("watchEdit").innerHTML = watchIds.size ? "编辑" : icon("star")+"自选资产";
+    $("watchEdit").setAttribute("aria-label", watchIds.size ? "编辑自选资产" : "自选资产");
+  }
+  function applyWatch(active){
+    onlyWatch = active;
+    try{
+      if(watchIds.size) localStorage.setItem(watchKey, JSON.stringify({ids:[...watchIds],active}));
+      else localStorage.removeItem(watchKey);
+      $("watchWarning").hidden = true;
+    }catch{
+      $("watchWarning").hidden = false;
+    }
+    syncWatch();
+    drawTable();
+  }
+  const watchDialog = $("watchDialog"), watchList = $("watchList");
+  const choices = () => watchList.querySelectorAll("input:checked");
+  function countChoices(){
+    const count = choices().length;
+    $("watchTotal").textContent = `已选 ${count} / ${assets.length}`;
+    $("watchApply").disabled = !count && !watchIds.size;
+    $("watchApply").textContent = !count && watchIds.size ? "清空自选" : "应用自选";
+  }
+  function searchChoices(){
+    const term = $("watchSearch").value.trim().toLowerCase();
+    for(const label of watchList.querySelectorAll("label"))
+      label.hidden = !label.textContent.toLowerCase().includes(term);
+    const empty = !watchList.querySelector("label:not([hidden])");
+    $("watchEmpty").hidden = !empty;
+    $("watchAll").disabled = $("watchClear").disabled = empty;
+    $("watchAll").textContent = term ? "全选匹配" : "全选";
+    $("watchClear").textContent = term ? "清空匹配" : "清空";
+    watchList.scrollTop = 0;
+  }
+  function checkChoices(checked){
+    for(const box of watchList.querySelectorAll("label:not([hidden]) input")) box.checked = checked;
+    countChoices();
+  }
+  $("watchEdit").onclick=()=>{
+    // The dialog owns a draft, so Cancel and Escape never change the active list.
+    watchList.innerHTML = assets.map(a=>
+      `<label><input type="checkbox" value="${esc(a.id)}" ${watchIds.has(a.id)?"checked":""}>${esc(a.name)}</label>`
+    ).join("")+'<p id="watchEmpty" hidden>没有匹配的资产</p>';
+    $("watchSearch").value = "";
+    countChoices();
+    watchDialog.showModal();
+    searchChoices();
+  };
+  $("watchToggle").onclick=()=>applyWatch(!onlyWatch);
+  $("watchSearch").oninput=searchChoices;
+  watchList.onchange=countChoices;
+  $("watchAll").onclick=()=>checkChoices(true);
+  $("watchClear").onclick=()=>checkChoices(false);
+  $("watchCancel").onclick=()=>watchDialog.close();
+  $("watchApply").onclick=()=>{
+    watchIds = new Set(Array.from(choices(), box=>box.value));
+    watchDialog.close();
+    applyWatch(watchIds.size > 0);
+  };
+  syncWatch();
   function syncButtons(){
     for(const el of document.querySelectorAll(".period"))
       el.innerHTML = [1,3,5,10].map(y=>`<button data-period="${y}" aria-pressed="${y===state.years}">近${y}年</button>`).join("");
@@ -830,7 +1356,7 @@ window.createBubbleView = function(assets) {
     const moves=set.map(a=>a.rows[0].change);
     const n=moves.filter(x=>x>=.00005).length, d=moves.filter(x=>x<=-.00005).length;
     $("moves").innerHTML=`<span>信号增强<b class="long">${n}</b></span><span>减弱<b class="short">${d}</b></span><span>持平<b>${moves.length-n-d}</b></span>`;
-    $("filters").innerHTML=Object.entries({all:"全部资产",long:"偏多",neutral:"中性",short:"偏空"}).map(([key,label])=>{
+    $("filters").innerHTML=Object.entries({all:onlyWatch?"全部自选":"全部资产",long:"偏多",neutral:"中性",short:"偏空"}).map(([key,label])=>{
       const count=key==="all"? set.length : set.filter(a=>rowSide(a)===key).length;
       return `<button data-filter="${key}" aria-pressed="${key===state.filter}">${key==="all"?"":`<i class="${key}"></i>`}${label}<span>${count}</span></button>`;
     }).join("");
@@ -921,7 +1447,11 @@ window.createBubbleView = function(assets) {
   };
   for(const group of document.querySelectorAll(".period"))group.onclick=e=>{
     const y=Number(e.target.closest("button")?.dataset.period);
-    if(y){state.years=y;if(selection)showDetail(...selection);else drawTable()}
+    if(!y)return;
+    state.years=y;
+    if(selection)showDetail(...selection);
+    else if(!$("bubbles").hidden){syncButtons();bubbleView()}
+    else drawTable();
   };
   function option(value,label,selected){
     return `<option value="${esc(value)}" ${selected?"selected":""}>${esc(label)}</option>`;
@@ -993,11 +1523,31 @@ window.createBubbleView = function(assets) {
   let fromBubbles=false;
   const back=document.querySelector(".back");
   back.onclick=()=>{location.hash=fromBubbles?"bubbles":"overview"};
-  const bubbleView=window.createBubbleView(assets);
+  const bubbleView=window.createBubbleView(assets,()=>state.years);
+  let cycleView;
+  async function showCycles(){
+    const ticket=++requestId, error=$("cycleError");
+    document.title="周期图 | Macro Vector";
+    if(cycleView){cycleView();return}
+    error.hidden=false;
+    error.textContent="正在读取周期图…";
+    try{
+      await loadScript(base+"cycle-data.js?v="+data.version);
+      if(ticket!==requestId)return;
+      if(window.cycleData?.version!==data.version)throw new Error("周期图与总表版本不一致");
+      cycleView=window.createCycleView(window.cycleData.series,data.date);
+      cycleView();
+      error.hidden=true;
+    }catch(err){
+      if(ticket===requestId)error.textContent=err.message+"，请刷新页面或重新生成完整看板。";
+    }
+  }
   function route(){
     const [id,key]=location.hash.slice(1).split("/");
     const a=assetOf(id),r=a&&(byKey(a,key)||a.rows[0]);
     const bubbles=id==="bubbles" && bubbleView;
+    const cycles=id==="cycles";
+    $("cycles").hidden=!cycles;
     $("bubbles").hidden=!bubbles;
     if(r){
       back.lastChild.textContent=fromBubbles?"资产气泡图":"操作速览";
@@ -1010,8 +1560,10 @@ window.createBubbleView = function(assets) {
       if(!selection)scrollPos=0;
       plot?.destroy();plot=null;selection=null;
       fromBubbles=!!bubbles;
-      $("detail").hidden=true;$("overview").hidden=!!bubbles;
-      if(bubbles)bubbleView();else drawTable();
+      $("detail").hidden=true;$("overview").hidden=!!bubbles||cycles;
+      if(cycles)showCycles();
+      else if(bubbles){syncButtons();bubbleView()}
+      else drawTable();
       window.scrollTo(0,scrollPos);
     }
   }
