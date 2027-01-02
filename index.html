@@ -143,14 +143,18 @@ h2{font-size:16px;font-weight:650;white-space:nowrap}
 .legend{gap:23px;font-size:12px;color:#54637c}
 .legend span{gap:6px;white-space:nowrap}
 .legend i{width:16px;border-top:2.5px solid var(--c);display:block}
+.legend i.area{height:10px;background:rgba(198,116,26,.15);border-top-width:2px}
 .legend i.dash{border-top-style:dashed}
 .legend b{color:var(--c);font-size:13px;min-width:45px}
-#cursorDate,.key{margin-left:auto;font-size:12px;white-space:nowrap}
-#cursorDate{border-radius:5px;padding:4px 9px;background:#f0f4fc;color:#314c84;font-weight:600}
+.legend small{font-size:inherit;color:var(--muted);margin-left:3px}
+.plothead time,.key{margin-left:auto;font-size:12px;white-space:nowrap}
+.plothead time{border-radius:5px;padding:4px 9px;background:#f0f4fc;color:#314c84;font-weight:600}
 .key{gap:14px;color:var(--muted)}
 .key span::before{content:"";display:inline-block;width:10px;height:11px;border-radius:2px;background:currentColor;opacity:.32;vertical-align:-1px;margin-right:5px}
 .plot{position:relative}
 .plot canvas{display:block;touch-action:pan-y;width:100%;height:clamp(190px,25vh,345px);cursor:crosshair}
+#drawdownPlot{margin-bottom:12px}
+#drawdownPlot canvas{height:clamp(135px,15vh,205px)}
 .cursor{position:absolute;top:9px;bottom:27px;pointer-events:none;border-left:1px dashed #4f6087;display:none}
 .cursor i{width:8px;height:8px;background:var(--c);border-radius:50%;position:absolute;border:1.5px solid white;left:-1px;transform:translate(-50%,-50%)}
 .plothead.lower{border-top:1px solid var(--line);margin-top:6px}
@@ -422,6 +426,57 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
 .cyclePlot{position:relative;margin:2px 0 10px}
 .cyclePlot canvas{width:100%;height:clamp(290px,40vh,450px);display:block;cursor:crosshair;touch-action:pan-y}
 .cyclePlot i{position:absolute;top:14px;bottom:32px;border-left:1px dashed #172f58;pointer-events:none}
+
+/* Shared timeline controls and print-sized canvas preview. */
+.rangeTools,.rangeTools form,.rangeTools label,.exportBar,.exportBar label,.miniSize[open]{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.rangeTools,.exportBar{font-size:13px;color:#52637d}
+.rangeTools{margin:0 0 14px}
+.rangeTools form{gap:8px}
+.rangeTools label,.exportBar label{gap:6px}
+.rangeTools input,.rangeTools button,.exportBar select,.exportBar input,.exportBar button,.exportChart,.miniSize summary{
+  background:#fff;border:1px solid #d9e0eb;border-radius:7px;padding:6px 10px;font-size:13px;line-height:18px
+}
+.rangeTools input[type=date]{width:144px;color:#20365a;height:32px}
+.rangeTools input:focus,.exportBar input:focus{border-color:var(--blue)}
+.rangeTools .primary,.exportBar .primary{background:#2554cc;border-color:#2554cc;color:#fff}
+.rangeTools .primary:hover,.exportBar .primary:hover{background:#193e9f}
+.rangeTools [role=status],.customPerf{font-size:12px}
+.rangeTools>button,.miniSize{margin-left:auto}
+.miniSize summary{cursor:pointer}
+.miniSize input{accent-color:var(--blue);width:95px;padding:0}
+.tablebox.sized{overflow:auto}
+.tablebox.sized table{min-width:calc(1030px + var(--miniW) * 2)}
+.tablebox.sized th:nth-child(9){width:calc(var(--miniW) + 24px)}
+.tablebox.sized .spark{width:var(--miniW);height:var(--miniH);max-width:none;margin:5px auto}
+.exportChart{color:#2853ae;background:#f4f7ff;font-size:12px;padding:3px 10px}
+.exportChart:hover{border-color:#7c9ad6}
+.cycleTitle time{margin-left:auto}
+#plots,.cycleCard{overflow-x:auto}
+#plots .plot,.cyclePlot{width:var(--plotWidth,100%)}
+#plots .plothead,.cycleTitle{flex-wrap:wrap;row-gap:8px}
+.chartGrip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;user-select:none}
+.chartGrip::after{content:"";position:absolute;inset:7px 1px 1px 7px;background:repeating-linear-gradient(135deg,transparent 0 3px,#879ab9 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.chartGrip:hover::after{background:var(--blue)}
+#chartExport{width:min(96vw,1200px);padding:18px}
+.exportBar input{width:80px}
+.exportBar select{appearance:auto;width:auto;color:#234eab}
+.exportBar h2{margin-right:12px}
+.exportBar .closeExport{margin-left:auto;font-size:22px;border:none}
+.exportBar .primary{margin-left:auto}
+.exportPreview{background:#edf1f7;padding:14px;margin:14px 0;border-radius:8px;display:flex;justify-content:center}
+.exportPreview canvas{display:block;max-width:100%;max-height:62vh;object-fit:contain;min-width:0}
+@media(max-width:680px){
+  .rangeTools form{width:100%;gap:6px}
+  .rangeTools form label{flex:1 1 42%;font-size:12px;gap:3px}
+  .rangeTools input[type=date]{width:100%;padding:4px 3px;font-size:12px}
+  .rangeTools>button,.miniSize{margin-left:0}
+  #chartExport{padding:12px}
+  .exportPreview{padding:4px}
+  .exportBar h2{font-size:16px}
+  .exportBar .closeExport{order:-1;margin:0}
+}
 @media(max-width:1000px){
   .heading{flex-wrap:wrap;gap:10px}
   #moves{order:3;width:100%;padding:0;border:0}
@@ -431,7 +486,9 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
 @media(max-width:760px){
   .cycleCard{padding:14px 9px 12px}
   .cycleTitle h2{font-size:16px;gap:6px}
-  .cycleTitle time{width:100%;text-align:left}
+  .cycleTitle time{width:auto;text-align:left;margin-left:0}
+  .cycleTitle h2{width:100%;white-space:normal}
+  .cycleTitle .exportChart{margin-left:auto}
   .cycleLegend{grid-template-columns:repeat(2,1fr);padding:10px 0;gap:5px}
   .cycleLegend button{gap:2px 6px}
   .cycleLegend span{font-size:12px}
@@ -485,6 +542,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
       <div id="moves"></div>
       <div class="period" role="group" aria-label="统计区间"></div>
     </div>
+    <div id="overviewRange" class="rangeTools"></div>
     <div class="board">
       <div class="toolbar">
         <div id="filters" role="group" aria-label="按资产总信号筛选"></div>
@@ -555,6 +613,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
       <h1>周期图</h1>
       <div id="cyclePeriod" role="group" aria-label="周期图区间"></div>
     </div>
+    <div id="cycleRange" class="rangeTools" hidden></div>
     <div id="cycleError" class="notice" hidden></div>
     <div id="cyclePlots"></div>
     <details class="bubbleNotes"><summary>指标口径与时间对齐</summary>
@@ -573,6 +632,7 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
       <div class="period" role="group" aria-label="图表区间"></div>
     </div>
     <div class="method"><svg class="icon"><use href="#info"/></svg><span id="method"></span></div>
+    <div id="detailRange" class="rangeTools" hidden></div>
     <div class="board" id="chartBoard">
       <div id="numbers"></div>
       <div id="chartError" class="notice" role="status"></div>
@@ -588,11 +648,34 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
         <div class="plot" id="signalPlot"><canvas tabindex="0" aria-label="资产价格、指标及信号底色。按左右键逐日查看"></canvas><div class="cursor"></div></div>
         <div class="plotfoot"><span id="flips"></span><span id="dates"></span></div>
         <p id="indicatorDate" hidden></p>
+        <div class="plothead lower">
+          <h2>动态回撤</h2><div id="drawdownLegend" class="legend"></div><time id="drawdownDate"></time>
+        </div>
+        <div class="plot" id="drawdownPlot"><canvas tabindex="0" aria-label="策略与半仓基准相对各自区间内前期高点的回撤。按左右键逐日查看"></canvas><div class="cursor"></div></div>
       </div>
     </div>
-    <p class="caption">两图共用日期轴，移动指针、轻触或使用方向键可同步读数。净值起点为 1，相对净值为策略净值除以半仓基准净值。价格按对数刻度显示。</p>
+    <p class="caption">相对净值为策略净值除以半仓基准净值。浅橙色面积在右轴 1 的虚线上方表示跑赢基准，下方表示跑输。回撤按所选区间内各自的历史最高净值计算。价格采用对数刻度。三图日期对齐，移动指针、轻触或使用方向键可同步读数。</p>
   </section>
 </main>
+<dialog id="chartExport" aria-label="图表导出">
+  <form>
+    <div class="exportBar">
+      <h2>导出图表</h2>
+      <select aria-label="图片比例">
+        <option value="1280,720">宽屏 16∶9</option>
+        <option value="960,720">标准 4∶3</option>
+        <option value="1200,600">横版 2∶1</option>
+        <option value="800,800">方形 1∶1</option>
+        <option value="">自定义</option>
+      </select>
+      <label>宽 <input type="number" min="480" max="2400" value="1280" required></label>
+      <label>高 <input type="number" min="320" max="1600" value="720" required></label>
+      <button type="button" class="closeExport" aria-label="关闭导出">×</button>
+    </div>
+    <div class="exportPreview"><canvas></canvas></div>
+    <div class="exportBar"><output></output><button class="primary">下载 PNG</button></div>
+  </form>
+</dialog>
 <dialog id="watchDialog" aria-labelledby="watchTitle" aria-describedby="watchHint">
   <h2 id="watchTitle" tabindex="-1" autofocus>自选资产</h2>
   <p id="watchHint">仅筛选信号总表，自选名单保存在当前浏览器。</p>
@@ -624,10 +707,196 @@ dd{font-size:13px;color:#53617a;line-height:1.7}
     <dd>红色底纹表示偏多，蓝色表示偏空，离中性越远颜色越深。竖线仅标出最近两次跨越 50% 的切换，跳过中性点和缺失值。区间外的标记只列日期。合成、动量总行与纯价格信号不叠加指标。</dd>
   </dl>
 </dialog>
-<script src="./data.js?v=1798713357449733-2-mmmcmmmrccmmmmmmmmmmmmmmmmmm-cycles-2"></script>
+<script src="./data.js?v=1798777230375748-2-mmmcmmmrccmmmmmmmmmmmmmmmmmm-cycles-2"></script>
 <script>
 "use strict";
-window.renderSignalCharts = function(raw,row,period) {
+window.chartTools = (() => {
+  function dateRange(host,min,max,apply,reset) {
+    host.hidden=false;
+    host.innerHTML='<form><label>开始 <input type="date" required></label>'+
+      '<label>截止 <input type="date" required></label><button class="primary">应用</button>'+
+      '<button type="button">重置日期</button></form><span role="status"></span>';
+    const form=host.querySelector("form"), status=host.querySelector("[role=status]");
+    const [from,to]=form.querySelectorAll("input");
+    for(const input of [from,to])Object.assign(input,{min,max});
+    function message(text="",error=false){
+      status.textContent=text;
+      status.classList.toggle("long",error);
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(from.value>=to.value)return message("开始日期须早于截止日期。",true);
+      message();
+      apply({start:from.value,end:to.value});
+    };
+    form.querySelector('[type="button"]').onclick=reset;
+    return {message,set(start,end,tip){
+      from.value=start;
+      to.value=end;
+      message(tip);
+    }};
+  }
+
+  // Same daily conventions as evaluate_period. Only observed NAV dates count.
+  function windowStats(raw,range,lag){
+    const nav=[],excess=[],targets=[],flips=[];
+    let start,end,prev,bench,target,up,peak=0,dd=0,offset=0;
+    for(let i=0;i<raw.dates.length;i++){
+      const date=raw.dates[i];
+      if(date>range.end)break;
+      const s=raw.signal[i];
+      if(s!=null){
+        target=s;
+        if(Math.abs(s-.5)>1e-12){
+          if(up!=null && up!==(s>.5))flips.push([date,s>.5]);
+          up=s>.5;
+        }
+      }
+      const v=raw.strategy[i],b=raw.benchmark[i];
+      if(v==null || b==null)continue;
+      targets.push(target);
+      if(date<range.start){offset++;continue}
+      if(prev!=null)excess.push(v/prev-b/bench);
+      start??=date;
+      end=date;prev=v;bench=b;
+      nav.push(v);
+      peak=Math.max(peak,v);
+      dd=Math.min(dd,v/peak-1);
+    }
+    const days=nav.length;
+    if(days<2)return null;
+    const ret=nav.at(-1)/nav[0]-1, ann=(1+ret)**(240/days)-1;
+    const mean=excess.reduce((x,y)=>x+y,0)/excess.length;
+    const sd=Math.sqrt(excess.reduce((x,y)=>x+(y-mean)**2,0)/(excess.length-1));
+    // The first lag positions can predate the exported history. Never invent them.
+    let turnover=0;
+    for(let i=offset+1-lag;i<targets.length-lag;i++){
+      if(targets[i]==null || targets[i-1]==null){turnover=null;break}
+      turnover+=Math.abs(targets[i]-targets[i-1]);
+    }
+    const low=Math.min(...nav), span=peak-low;
+    // Preserve local extrema without inserting thousands of vertices in each table row.
+    let points=nav;
+    if(days>222){
+      points=[nav[0]];
+      for(let k=0;k<110;k++){
+        const block=nav.slice(1+Math.floor(k*(days-2)/110),1+Math.floor((k+1)*(days-2)/110));
+        const a=block.indexOf(Math.min(...block)),b=block.indexOf(Math.max(...block));
+        points.push(block[Math.min(a,b)],block[Math.max(a,b)]);
+      }
+      points.push(nav.at(-1));
+    }
+    const spark=span?points.map(v=>Math.round((v-low)/span*100)):[50,50];
+    return {start,end,days,ret,ann,dd,calmar:dd?-ann/dd:null,
+      ir:sd>1e-10?mean/sd*Math.sqrt(240):null,turn:turnover==null?null:turnover*240/days,
+      spark,flips:flips.slice(-2)};
+  }
+
+  // Repaint at the export dimensions so text and line widths stay undistorted.
+  const dialog=document.getElementById("chartExport");
+  const form=dialog.querySelector("form"),preset=form.querySelector("select");
+  const [width,height]=form.querySelectorAll("input"), canvas=form.querySelector("canvas");
+  const output=form.querySelector("output");
+  let source;
+  function preview(){
+    if(!source || !form.checkValidity())return;
+    const {title,period,legend,paint}=source;
+    const w=width.valueAsNumber,h=height.valueAsNumber;
+    canvas.width=w*2;canvas.height=h*2;
+    const ctx=canvas.getContext("2d");
+    ctx.scale(2,2);
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+    const font='px "Segoe UI","Microsoft YaHei",sans-serif';
+    const compact=w<800, pad=compact?16:26;
+    ctx.fillStyle="#15294a";ctx.font="bold "+(compact?17:22)+font;
+    ctx.fillText(title,pad,34,w-2*pad);
+    ctx.fillStyle="#54637c";ctx.font="14"+font;
+    ctx.fillText(period,pad,57);
+    ctx.fillStyle="#2550a7";ctx.textAlign="right";
+    ctx.fillText("Macro Vector",w-pad,57);ctx.textAlign="left";
+    let x=pad,y=84;
+    ctx.font=(compact?13:15)+font;
+    for(const item of legend){
+      const length=ctx.measureText(item.label).width+50;
+      if(x>pad && x+length>w-pad){x=pad;y+=23}
+      ctx.strokeStyle=ctx.fillStyle=item.color;
+      ctx.lineWidth=item.fill?10:3;ctx.setLineDash(item.dash?[5,3]:[]);
+      ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+21,y-5);ctx.stroke();
+      ctx.setLineDash([]);ctx.fillText(item.label,x+28,y,w-2*pad-28);
+      x+=length;
+    }
+    ctx.translate(10,y+16);
+    paint({ctx,w:w-20,h:h-y-26});
+    output.textContent="高清 PNG  ·  "+canvas.width+" × "+canvas.height+" px";
+  }
+  preset.onchange=()=>{
+    if(!preset.value)return;
+    [width.value,height.value]=preset.value.split(",");
+    preview();
+  };
+  width.oninput=height.oninput=()=>{preset.value="";preview()};
+  dialog.querySelector(".closeExport").onclick=()=>dialog.close();
+  dialog.onclose=()=>{source=null;canvas.width=canvas.height=1};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const name=(source.title+" "+source.period).replace(/[\\/:*?"<>|]/g,"-");
+    canvas.toBlob(blob=>{
+      if(!blob){output.textContent="生成失败，请减小尺寸。";return}
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);a.download=name+".png";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    });
+  };
+
+  // The three time axes stay aligned. Only the dragged plot changes height.
+  function decorate(group,canvas,header,getSource){
+    const box=canvas.parentElement;
+    let button=header.querySelector(".exportChart"),grip=box.querySelector(".chartGrip");
+    if(!button){
+      button=document.createElement("button");
+      button.className="exportChart";button.textContent="导出";
+      button.title="预览并导出高清 PNG";
+      header.append(button);
+      grip=document.createElement("span");
+      grip.className="chartGrip";grip.title="拖动调整宽高，双击恢复";
+      box.append(grip);
+      grip.onpointerdown=e=>{
+        e.preventDefault();
+        const {width:w,height:h}=canvas.getBoundingClientRect();
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove=move=>{
+          const px=Math.round(w+move.clientX-e.clientX);
+          group.style.setProperty("--plotWidth",Math.max(280,Math.min(px,2400))+"px");
+          canvas.style.height=Math.max(140,Math.min(1400,Math.round(h+move.clientY-e.clientY)))+"px";
+        };
+      };
+      grip.onlostpointercapture=()=>{grip.onpointermove=null};
+      grip.ondblclick=()=>resetSize(group);
+    }
+    button.onclick=()=>{
+      source=getSource();
+      if(!form.checkValidity()){preset.selectedIndex=0;preset.onchange()}
+      preview();dialog.showModal();
+    };
+    return ()=>{button.onclick=null};
+  }
+  function resetSize(group){
+    group.style.removeProperty("--plotWidth");
+    group.querySelectorAll("canvas").forEach(el=>el.style.removeProperty("height"));
+  }
+  function sizeButton(host,group){
+    const button=document.createElement("button");
+    button.textContent="恢复尺寸";
+    button.title="拖动图表右下角可调整宽高";
+    button.onclick=()=>resetSize(group);
+    host.append(button);
+  }
+  return {dateRange,windowStats,decorate,sizeButton};
+})();
+
+"use strict";
+window.renderSignalCharts = function(raw,row,period,assetName) {
   const $ = id=>document.getElementById(id);
   const first=raw.dates.indexOf(period.start), last=raw.dates.lastIndexOf(period.end);
   if(first<0 || last<=first)throw new Error("净值窗口与明细日期不一致");
@@ -638,6 +907,14 @@ window.renderSignalCharts = function(raw,row,period) {
   const normal=key=>take(key).map(v=>v==null?null:v/raw[key][first]);
   const strategy=normal("strategy"), benchmark=normal("benchmark");
   const relative=strategy.map((v,i)=>v==null||!benchmark[i]?null:v/benchmark[i]);
+  function drawdown(values){
+    let peak=0;
+    return values.map(v=>{
+      if(v==null)return null;
+      peak=Math.max(peak,v);
+      return v/peak-1;
+    });
+  }
   const price=take("price"), feature=take("indicator"), signal=take("signal");
   const latestFeature=feature?.findLastIndex(Number.isFinite);
   $("indicatorDate").hidden=!feature || latestFeature===n-1;
@@ -649,10 +926,14 @@ window.renderSignalCharts = function(raw,row,period) {
   const pct=v=>(v*100).toFixed(2)+"%";
   const navFmt=v=>v.toFixed(3);
   const num=v=>v.toLocaleString("en-US",{maximumFractionDigits:Math.abs(v)>=100?2:4});
-  const line=(label,values,color,axis,format=num,dash=false)=>({label,values,color,axis,format,dash});
+  const line=(label,values,color,axis,format=num,base=null)=>({label,values,color,axis,format,base});
   const navLines=[
     line("策略",strategy,colors.nav,0,navFmt),line("半仓基准",benchmark,colors.bench,0,navFmt),
-    line("相对 · 右轴",relative,colors.ratio,1,navFmt,true)
+    line("相对 · 右轴",relative,colors.ratio,1,navFmt,1)
+  ];
+  const ddLines=[
+    line("策略",drawdown(strategy),colors.nav,0,pct),
+    {...line("半仓基准",drawdown(benchmark),"#a86922",0,pct),dash:true}
   ];
   const signalLines=[line("资产价格",price,colors.price,0)];
   if(feature && row.indicator)signalLines.push(line(row.indicator+" · 右轴",feature,colors.indicator,1));
@@ -663,26 +944,41 @@ window.renderSignalCharts = function(raw,row,period) {
       const label=document.createElement("span");
       label.style.setProperty("--c",spec.color);
       const stroke=document.createElement("i");
+      if(spec.base!=null)stroke.className="area";
       if(spec.dash)stroke.className="dash";
       spec.out=document.createElement("b");
       label.append(stroke,spec.label,spec.out);
+      if(lines===ddLines){
+        const maxDD=document.createElement("small");
+        maxDD.textContent="最大 "+pct(Math.min(...spec.values.filter(Number.isFinite)));
+        label.appendChild(maxDD);
+      }
       box.append(label);
     }
   }
   const pos=line("信号",signal,"#495775",0,pct);
   legend("navLegend",navLines);
+  legend("drawdownLegend",ddLines);
   legend("signalLegend",[...signalLines,pos]);
   pos.out.parentElement.querySelector("i").remove();
 
-  const plots=["navPlot","signalPlot"].map((id,i)=>{
+  const plots=[["navPlot",navLines],["signalPlot",signalLines],["drawdownPlot",ddLines]].map(([id,lines])=>{
     const el=$(id),canvas=el.querySelector("canvas");
-    return {canvas,ctx:canvas.getContext("2d"),cursor:el.querySelector(".cursor"),lines:i?signalLines:navLines,lower:!!i};
+    return {canvas,ctx:canvas.getContext("2d"),cursor:el.querySelector(".cursor"),lines,isSignal:lines===signalLines};
   });
   let selected=n-1, hover=false;
   const top=9, bottom=27;
   function axis(lines,idx,log,h){
     const values=lines.filter(l=>l.axis===idx).flatMap(l=>l.values.filter(Number.isFinite));
     if(!values.length)return null;
+    if(lines===ddLines){
+      // Both series share a percentage scale, anchored at the high-water mark.
+      const raw=-Math.min(...values)*100/4 || .25;
+      const power=10**Math.floor(Math.log10(raw));
+      const step=power*[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(k=>power*k>=raw);
+      const ticks=Array.from({length:5},(_,j)=>-j*step/100);
+      return {ticks,y:v=>top+(h-top-bottom)*v/ticks[4],format:v=>+(v*100).toPrecision(4)+"%"};
+    }
     const scale=log?Math.log:v=>v;
     const a=scale(Math.min(...values)), b=scale(Math.max(...values));
     const pad=(b-a)*.065 || Math.abs(b)*.015 || .01;
@@ -710,7 +1006,7 @@ window.renderSignalCharts = function(raw,row,period) {
     }
   }
   function markers(ctx,xs,bottomY){
-    for(const [date,up] of row.flips){
+    for(const [date,up] of period.flips??row.flips){
       const idx=dates.indexOf(date);
       if(idx===-1)continue;
       const x=xs[idx];
@@ -721,21 +1017,24 @@ window.renderSignalCharts = function(raw,row,period) {
       ctx.beginPath();ctx.moveTo(x,top+7);ctx.lineTo(x-4,top);ctx.lineTo(x+4,top);ctx.fill();
     }
   }
-  function draw(plot){
-    const {canvas,ctx,lines,lower}=plot;
-    const {width:w,height:h}=canvas.getBoundingClientRect();
+  function draw(plot,output){
+    const {canvas,lines,isSignal}=plot;
+    const ctx=output?.ctx??plot.ctx;
+    const w=output?.w??canvas.clientWidth,h=output?.h??canvas.clientHeight;
     if(!w || !h)return;
-    const dpr=Math.min(window.devicePixelRatio||1,3);
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    ctx.scale(dpr,dpr);
+    if(!output){
+      const dpr=Math.min(window.devicePixelRatio||1,3);
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+      ctx.scale(dpr,dpr);
+    }
     const small=w<610, bottomY=h-bottom;
     const left=small?46:73, right=w-(small?43:70);
     const xs=timeline.map(t=>left+t*(right-left));
-    const axes=[axis(lines,0,lower,h),axis(lines,1,false,h)];
-    Object.assign(plot,{xs,axes});
-    ctx.font=(small?"10":"11.5")+'px "Segoe UI",Arial,sans-serif';
+    const axes=[axis(lines,0,isSignal,h),axis(lines,1,false,h)];
+    if(!output)Object.assign(plot,{xs,axes});
+    ctx.font=(small?"10":output?"14":"11.5")+'px "Segoe UI",Arial,sans-serif';
     ctx.textBaseline="middle";
-    if(lower)background(ctx,xs,bottomY);
+    if(isSignal)background(ctx,xs,bottomY);
     for(let j=0;j<5;j++){
       const y=top+j*(bottomY-top)/4;
       ctx.strokeStyle="#e2e8f1";ctx.lineWidth=.85;
@@ -747,7 +1046,8 @@ window.renderSignalCharts = function(raw,row,period) {
         ctx.fillText(a.format(a.ticks[j]),i?right+6:left-6,y,small?36:60);
       });
     }
-    const ticks=Math.max(3,Math.min(11,Math.floor((right-left)/(small?78:108))+1));
+    const ticks=Math.min(1+Math.round((times[n-1]-times[0])/86400000),
+      Math.max(2,Math.min(11,Math.floor((right-left)/(small?78:108))+1)));
     ctx.fillStyle="#68758b";ctx.textAlign="center";
     for(let k=0;k<ticks;k++){
       const t=k/(ticks-1),x=left+t*(right-left);
@@ -761,20 +1061,30 @@ window.renderSignalCharts = function(raw,row,period) {
     }
     for(const l of [...lines].reverse()){
       const scale=axes[l.axis];if(!scale)continue;
-      ctx.lineWidth=l===lines[0]?1.8:1.45;
+      ctx.lineWidth=(l===lines[0]?1.8:1.45)*(output?1.2:1);
       ctx.lineJoin="round"; ctx.strokeStyle=l.color;
       ctx.setLineDash(l.dash?[5,3]:[]);
       ctx.beginPath();
       // 只连接实际观测，悬浮读数对缺失值保持留空。
       for(let i=0;i<n;i++)if(l.values[i]!=null)ctx.lineTo(xs[i],scale.y(l.values[i]));
       ctx.stroke();ctx.setLineDash([]);
+      if(l.base!=null){
+        const baseY=scale.y(l.base);
+        ctx.save();
+        ctx.lineTo(right,baseY);ctx.lineTo(left,baseY);ctx.closePath();
+        ctx.fillStyle=l.color;ctx.globalAlpha=.15;ctx.fill();
+        ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.moveTo(left,baseY);ctx.lineTo(right,baseY);ctx.stroke();
+        ctx.restore();
+      }
     }
-    if(lower)markers(ctx,xs,bottomY);
+    if(isSignal)markers(ctx,xs,bottomY);
   }
   function read(i,active){
     selected=i;hover=active;
     $("cursorDate").textContent=dates[i];
-    for(const spec of [...navLines,...signalLines,pos]){
+    $("drawdownDate").textContent=dates[i];
+    for(const spec of [...navLines,...ddLines,...signalLines,pos]){
       const v=spec.values[i];
       spec.out.textContent=v==null?"—":spec.format(v);
     }
@@ -802,10 +1112,18 @@ window.renderSignalCharts = function(raw,row,period) {
     if(lo>0 && x-plot.xs[lo-1]<plot.xs[lo]-x)lo--;
     read(lo,true);
   }
-  function resize(){plots.forEach(draw);read(selected,hover)}
+  function resize(){plots.forEach(p=>draw(p));read(selected,hover)}
   const watcher=new ResizeObserver(resize);
   const events=new AbortController();
   for(const p of plots){
+    const header=p.canvas.parentElement.previousElementSibling;
+    p.detach=window.chartTools.decorate($("plots"),p.canvas,header,()=>{
+      const legend=p.lines.map(l=>({...l,label:l.label+(l===signalLines[0]?" · 对数":
+        p.lines===ddLines?"  最大 "+pct(Math.min(...l.values.filter(Number.isFinite))):"")}));
+      if(p.isSignal)legend.push({label:"偏多",color:"#f6aba9",fill:true},{label:"偏空",color:"#9bb7f0",fill:true});
+      return {title:[assetName,row.name,header.querySelector("h2").textContent].join("  ·  "),
+        period:dates[0]+" — "+dates[n-1],legend,paint:output=>draw(p,output)};
+    });
     const on=(type,fn)=>p.canvas.addEventListener(type,fn,{signal:events.signal});
     on("pointermove",e=>pick(e,p));
     on("pointerdown",e=>pick(e,p));
@@ -819,7 +1137,7 @@ window.renderSignalCharts = function(raw,row,period) {
     watcher.observe(p.canvas);
   }
   resize();
-  return {destroy(){watcher.disconnect();events.abort()}};
+  return {destroy(){watcher.disconnect();events.abort();plots.forEach(p=>p.detach())}};
 };
 
 "use strict";
@@ -1037,7 +1355,8 @@ window.createBubbleView = function(assets,getYears) {
 window.createCycleView = function(series, asOf) {
   const host = document.getElementById("cyclePlots");
   const periods = document.getElementById("cyclePeriod");
-  const day = 86400000, end = Date.parse(asOf);
+  const day = 86400000;
+  let end=Date.parse(asOf),customStart=null;
   const iso = t => new Date(t).toISOString().slice(0,10);
   const specs = {
     sector_cycle: ["美股周期/防御", "#225ad0", 3],
@@ -1085,6 +1404,12 @@ window.createCycleView = function(series, asOf) {
       return line;
     });
     const card={node,canvas,lines,rule,date:node.querySelector(".cycleTitle time")};
+    window.chartTools.decorate(host,canvas,node.querySelector(".cycleTitle"),()=>({
+      title,period:iso(card.start)+" — "+iso(end),
+      legend:lines.filter(l=>l.on).map(l=>({color:l.color,
+        label:l.name+(l.invert?" · 倒序":l.log?" · 对数":"")})),
+      paint:output=>draw(card,output)
+    }));
     function locate(e){
       const x=e.clientX-canvas.getBoundingClientRect().left;
       const ratio=Math.max(0,Math.min(1,(x-card.left)/card.width));
@@ -1117,7 +1442,7 @@ window.createCycleView = function(series, asOf) {
       const at=t??end;
       c.rule.hidden=t===null || t<c.start;
       if(!c.rule.hidden)c.rule.style.left=c.x(t)+"px";
-      c.date.textContent=t===null?iso(c.start)+" — "+asOf:iso(t);
+      c.date.textContent=t===null?iso(c.start)+" — "+iso(end):iso(t);
       for(const l of c.lines){
         let j=until(l.times,at);
         if(t===null)while(j>=0 && l.values[j]==null)j--;
@@ -1131,7 +1456,7 @@ window.createCycleView = function(series, asOf) {
   function scale(l,paired){
     const transform=l.log?Math.log:x=>x;
     let low=Infinity, high=-Infinity;
-    for(let j=l.first;j<l.values.length;j++){
+    for(let j=l.first;j<=l.last;j++){
       if(l.values[j]==null)continue;
       const v=transform(l.values[j]);
       low=Math.min(low,v);high=Math.max(high,v);
@@ -1149,20 +1474,22 @@ window.createCycleView = function(series, asOf) {
     };
     return {y,tick};
   }
-  function draw(c){
+  function draw(c,output){
     const {canvas,lines}=c;
-    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+    const w=output?.w??canvas.clientWidth,h=output?.h??canvas.clientHeight,dpr=window.devicePixelRatio||1;
     if(!w || !h)return;
     const small=w<600, gap=small?36:56, left=gap*2, width=w-left*2, top=14, height=h-top-32;
     const startDate=new Date(end);
     startDate.setUTCFullYear(startDate.getUTCFullYear()-years);
-    const start=Math.max(years?+startDate:0,lines[0].times[0]);
+    const start=customStart??Math.max(years?+startDate:0,lines[0].times[0]);
     const x=t=>left+width*(t-start)/(end-start);
-    Object.assign(c,{start,left,width,x});
-    canvas.width=Math.round(dpr*w);canvas.height=Math.round(dpr*h);
-    const ctx=canvas.getContext("2d");
-    ctx.scale(dpr,dpr);
-    ctx.font=(small?"10":"12")+'px "Segoe UI",sans-serif';
+    const ctx=output?.ctx??canvas.getContext("2d");
+    if(!output){
+      Object.assign(c,{start,left,width,x});
+      canvas.width=Math.round(dpr*w);canvas.height=Math.round(dpr*h);
+      ctx.scale(dpr,dpr);
+    }
+    ctx.font=(small?"10":output?"14":"12")+'px "Segoe UI",sans-serif';
     ctx.textBaseline="middle";
     function stroke(x1,y1,x2,y2,color){
       ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
@@ -1172,13 +1499,13 @@ window.createCycleView = function(series, asOf) {
       const y=top+height*i/ticks;
       stroke(left,y,w-left,y,"#e2e8f2");
     }
-    const n=Math.max(2,Math.floor(width/(small?64:100)));
+    const n=Math.min(Math.round((end-start)/day),Math.max(1,Math.floor(width/(small?72:100))));
     ctx.textAlign="center";
     for(let i=0;i<=n;i++){
       const t=start+(end-start)*i/n;
       stroke(x(t),top,x(t),top+height,"#eff2f8");
       ctx.fillStyle="#60708b";
-      ctx.fillText(iso(t).slice(0,7),x(t),h-13);
+      ctx.fillText(iso(t).slice(0,end-start>370*day?7:10),x(t),h-13);
     }
     const paired=lines[0].key==="fci";
     if(paired){
@@ -1186,11 +1513,14 @@ window.createCycleView = function(series, asOf) {
       stroke(left,top+height/2,w-left,top+height/2,"#8596ad");
       ctx.setLineDash([]);
     }
+    let observed=false;
     lines.forEach((l,i)=>{
       if(!l.on)return;
       l.first=until(l.times,start-1)+1;
+      l.last=until(l.times,end);
       const axis=scale(l,paired);
       if(!axis)return;
+      observed=true;
       const onLeft=i<2, offset=(i%2)*gap+(small?4:9);
       ctx.textAlign=onLeft?"right":"left";
       ctx.fillStyle=l.color;
@@ -1198,11 +1528,11 @@ window.createCycleView = function(series, asOf) {
         ctx.fillText(axis.tick(k/ticks),onLeft?left-offset:w-left+offset,top+height*k/ticks,gap-3);
       }
       ctx.strokeStyle=l.color;
-      ctx.lineWidth=small?1.25:l.monthly?1.95:1.55;
+      ctx.lineWidth=(small?1.25:l.monthly?1.95:1.55)*(output?1.2:1);
       ctx.lineJoin="round";
       ctx.beginPath();
       let move=true,last=null;
-      for(let j=l.first;j<l.times.length;j++){
+      for(let j=l.first;j<=l.last;j++){
         if(l.values[j]==null){move=true;continue}
         const xx=x(l.times[j]), yy=top+height*axis.y(l.values[j]);
         if(move)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
@@ -1214,26 +1544,42 @@ window.createCycleView = function(series, asOf) {
         ctx.strokeStyle="white";ctx.lineWidth=1;ctx.stroke();
       }
     });
+    if(!observed){
+      ctx.textAlign="center";ctx.fillStyle="#64728a";
+      ctx.fillText("所选区间内暂无可见数据",w/2,h/2);
+    }
   }
   function drawAll(){
     if(!host.clientWidth)return;
-    cards.forEach(draw);readAll(null);
+    cards.forEach(c=>draw(c));readAll(null);
   }
+  const tools=window.chartTools,bar=document.getElementById("cycleRange");
+  const earliest=iso(Math.min(...Object.values(series).map(s=>s.times[0])));
+  const range=tools.dateRange(bar,earliest,asOf,selection=>{
+    customStart=Date.parse(selection.start);
+    end=Date.parse(selection.end);
+    for(const b of periods.children)b.setAttribute("aria-pressed","false");
+    drawAll();
+  },()=>periods.children[3].click());
+  tools.sizeButton(bar,host);
   for(const y of [1,3,5,10,0]){
     const button=document.createElement("button");
     button.textContent=y?"近"+y+"年":"全部";
     button.setAttribute("aria-pressed",String(years===y));
     button.onclick=()=>{
       years=y;
+      customStart=null;end=Date.parse(asOf);
       for(const b of periods.children)b.setAttribute("aria-pressed",String(b===button));
       drawAll();
+      range.set(iso(Math.min(...cards.map(c=>c.start))),asOf);
     };
     periods.appendChild(button);
   }
+  periods.children[3].click();
   // Changing the cursor label can wrap a heading. Resize only for plot size changes.
   const resize=new ResizeObserver(()=>{
     if(!host.clientWidth)return;
-    cards.forEach(draw);
+    cards.forEach(c=>draw(c));
     readAll(active);
   });
   for(const card of cards)resize.observe(card.canvas);
@@ -1266,6 +1612,25 @@ window.createCycleView = function(series, asOf) {
   ];
   const state = {filter:"all", search:"", years:10, order:"", direction:1, expanded:new Set()};
   let selection = null, scrollPos = 0, plot = null, requestId = 0;
+  const tools=window.chartTools;
+  const earliest=assets.flatMap(a=>a.rows.map(r=>r.windows[10].start)).sort()[0];
+  let tableRange=null,detailRange=null,tableTicket=0;
+  const rangeBar=tools.dateRange($("overviewRange"),earliest,data.date,applyTableRange,
+    ()=>document.querySelector('#overview [data-period="10"]').click());
+  const mini=document.createElement("details");
+  mini.className="miniSize";
+  mini.innerHTML='<summary>趋势图尺寸</summary><label>宽 <input type="range" min="90" max="440" value="140"></label>'+
+    '<label>高 <input type="range" min="24" max="220" value="31"></label><button>恢复</button>';
+  $("overviewRange").append(mini);
+  const table=document.querySelector(".tablebox"), [miniW,miniH]=mini.querySelectorAll("input");
+  mini.oninput=()=>{
+    table.classList.add("sized");
+    table.style.setProperty("--miniW",miniW.value+"px");
+    table.style.setProperty("--miniH",miniH.value+"px");
+  };
+  mini.querySelector("button").onclick=()=>{
+    table.classList.remove("sized");miniW.value=140;miniH.value=31;
+  };
   const tag = (a, key) => a.id+"/"+key;
   const children = (a, key) => key==="c" ? ["m","r"].map(k=>byKey(a,k)) :
     a.rows.filter(row=>row.key.startsWith(key+"."));
@@ -1348,8 +1713,16 @@ window.createCycleView = function(series, asOf) {
   };
   syncWatch();
   function syncButtons(){
-    for(const el of document.querySelectorAll(".period"))
-      el.innerHTML = [1,3,5,10].map(y=>`<button data-period="${y}" aria-pressed="${y===state.years}">近${y}年</button>`).join("");
+    document.querySelector(".customPerf")?.remove();
+    for(const el of document.querySelectorAll(".period")){
+      const custom=el.closest("#detail")?detailRange:tableRange;
+      el.innerHTML = [1,3,5,10].map(y=>`<button data-period="${y}" aria-pressed="${!custom && y===state.years}">近${y}年</button>`).join("");
+      if(custom && !$("bubbles").hidden && el.closest("#bubbles")){
+        const label=document.createElement("span");
+        label.textContent=custom.start+" — "+custom.end;
+        el.before(label);label.className="customPerf";
+      }
+    }
   }
   function filters(){
     const set=matches();
@@ -1371,7 +1744,7 @@ window.createCycleView = function(series, asOf) {
     const kids=children(a,r.key), id=tag(a,r.key), open=kids.length && state.expanded.has(id);
     const label=esc(level===0?a.name:r.name);
     const toggle=kids.length ? `<button class="toggle" aria-expanded="${!!open}" data-toggle="${esc(id)}" aria-label="${open?"收起":"展开"}${label}">${icon("down")}</button>` : '<span class="branch"></span>';
-    const w=r.windows[state.years],s=r.signal;
+    const w=r.windows[state.years]??{},s=r.signal;
     const warn=r.date===data.date?"":`<span class="dateWarn" title="信号截至 ${r.date}">${r.date.slice(5)}</span>`;
     const width=Math.min(50,Math.abs(s-.5)*100);
     const direction=side(s,.5);
@@ -1382,8 +1755,8 @@ window.createCycleView = function(series, asOf) {
       <td title="${r.prev || '—'} 至 ${r.date}，单位为百分点"><span class="change ${Math.abs(r.change)<.00005?"neutral":side(r.change)}">${delta(r.change)}</span></td>
       <td><span class="${side(w.ret)}">${pct(w.ret,true)}</span></td>
       <td>${pct(w.ann,true)}</td><td>${pct(w.dd)}</td><td>${fixed(w.calmar)}</td><td>${fixed(w.ir)}</td>
-      <td title="${w.start} 至 ${w.end}，${w.days} 个交易日">${spark(w.spark)}</td>
-      <td>${w.turn==null?"—":fixed(w.turn)+"×"}</td><td>${icon("down").replace('class="icon"','class="icon go"')}</td>
+      <td title="${w.days?w.start+" 至 "+w.end+"，"+w.days+" 个交易日":"有效交易日不足"}">${w.spark?spark(w.spark):"—"}</td>
+      <td ${w.days && w.turn==null?'title="缺少期初实际仓位，换手率留空"':""}>${w.turn==null?"—":fixed(w.turn)+"×"}</td><td>${icon("down").replace('class="icon"','class="icon go"')}</td>
     </tr>`+(open ? kids.map(child=>rowHTML(a,child,level+1)).join("") : "");
   }
   function drawTable(){
@@ -1393,7 +1766,7 @@ window.createCycleView = function(series, asOf) {
     const set=visible();
     if(order) set.sort((a,b)=>{
       if(order==="name")return a.name.localeCompare(b.name,"zh-CN")*direction;
-      const val=a=>{const r=a.rows[0];return r[order]??r.windows[years][order]};
+      const val=a=>{const r=a.rows[0];return r[order]??r.windows[years]?.[order]};
       const x=val(a),y=val(b);
       return x==null || y==null ? Number(x==null)-Number(y==null) : (x-y)*direction;
     });
@@ -1448,7 +1821,10 @@ window.createCycleView = function(series, asOf) {
   for(const group of document.querySelectorAll(".period"))group.onclick=e=>{
     const y=Number(e.target.closest("button")?.dataset.period);
     if(!y)return;
+    tableTicket++;
+    tableRange=detailRange=null;
     state.years=y;
+    syncTableRange();
     if(selection)showDetail(...selection);
     else if(!$("bubbles").hidden){syncButtons();bubbleView()}
     else drawTable();
@@ -1468,40 +1844,104 @@ window.createCycleView = function(series, asOf) {
   function loadScript(path){
     return new Promise((ok,fail)=>{
       const script=document.createElement("script");
-      script.onload=()=>{script.remove();ok()};
+      script.onload=()=>{script.remove();ok(window.assetDetail)};
       script.onerror=()=>{script.remove();fail(new Error("数据文件无法加载"))};
       script.src=path;
       document.head.appendChild(script);
     });
   }
+  async function loadAsset(a){
+    const current=window.assetDetail;
+    const pack=current?.id===a.id && current.version===data.version ? current :
+      await loadScript(`${base}${a.id}.js?v=${data.version}-${data.lag}-${a.rows[0].key}`);
+    if(pack?.version!==data.version || pack.id!==a.id || a.rows.some(r=>!pack.charts[r.key]))
+      throw new Error("明细与总表版本不一致");
+    return pack;
+  }
+  function stats(r,raw,range){
+    const w=tools.windowStats(raw,range,data.lag);
+    if(!w)return null;
+    const known=[1,3,5,10].map(y=>r.windows[y]).find(p=>p.start===w.start && p.end===w.end);
+    return known?{...known,flips:w.flips}:w;
+  }
+  function syncTableRange(){
+    const start=tableRange?.start??assets.map(a=>a.rows[0].windows[state.years].start).sort()[0];
+    const missing=tableRange && assets.some(a=>a.rows.some(r=>r.windows.custom && r.windows.custom.turn==null));
+    rangeBar.set(start,tableRange?.end??data.date,tableRange?
+      "仅重算历史表现"+(missing?" · 缺少期初仓位的换手率留空":""):"");
+  }
+  async function applyTableRange(range){
+    const ticket=++tableTicket;
+    const pending=new Map();
+    let next=0,done=0;
+    rangeBar.message("正在读取日频明细…");
+    // Fetch only on explicit request, retaining compact summaries rather than all asset packs.
+    async function worker(){
+      while(ticket===tableTicket && next<assets.length){
+        const a=assets[next++],pack=await loadAsset(a);
+        if(ticket!==tableTicket)return;
+        for(const r of a.rows)pending.set(r,stats(r,pack.charts[r.key],range));
+        rangeBar.message("计算区间表现 "+(++done)+" / "+assets.length);
+      }
+    }
+    try{
+      await Promise.all(Array.from({length:4},worker));
+      if(ticket!==tableTicket)return;
+      if(![...pending.values()].some(Boolean))return rangeBar.message("所选区间内有效交易日不足，仍显示原区间。",true);
+      for(const [r,w] of pending)r.windows.custom=w;
+      state.years="custom";tableRange=range;
+      syncTableRange();drawTable();
+    }catch(err){
+      if(ticket!==tableTicket)return;
+      tableTicket++;
+      rangeBar.message(err.message+"，仍显示原区间，请重试。",true);
+    }
+  }
   async function showDetail(a,r){
     const ticket=++requestId;
     plot?.destroy();
     plot=null;
+    if(!selection)detailRange=tableRange;
     selection=[a,r];
     document.title=a.name+" · "+r.name+" | Macro Vector";
     $("overview").hidden=true;
     $("detail").hidden=false;
     syncButtons();
-    const w=r.windows[state.years];
     $("assetPick").innerHTML=assets.map(x=>option(x.id,x.name,x===a)).join("");
     $("rowPick").innerHTML=a.rows.map(x=>option(x.key,(x.key.includes(".")?"　↳ ":x.key!==a.rows[0].key?"　":"")+x.name,x===r)).join("");
     $("method").textContent=r.method+"  信号截至 "+r.date+"。";
-    displayMetrics(r,w);
-    $("dates").textContent=`${w.start} — ${w.end} · ${w.days} 个交易日`;
-    $("flips").innerHTML="最近切换 "+(r.flips.length?r.flips.map(([d,up])=>`<span class="${up?"long":"short"}">${d} ${up?"转多":"转空"}${d<w.start?"（区间外）":""}</span>`).join(""):"暂无");
+    $("numbers").hidden=$("detailRange").hidden=true;
+    $("detailRange").replaceChildren();
     $("plots").hidden=true;
     $("chartError").hidden=false;
     $("chartError").textContent="正在读取日频曲线…";
     try{
-      if(window.assetDetail?.id!==a.id || window.assetDetail.version!==data.version)
-        await loadScript(`${base}${a.id}.js?v=${data.version}-${data.lag}-${a.rows[0].key}`);
+      const pack=await loadAsset(a);
       if(ticket!==requestId)return;
-      const pack=window.assetDetail;
-      if(pack?.version!==data.version || pack.id!==a.id || !pack.charts[r.key])throw new Error("明细与总表版本不一致");
-      $("chartError").hidden=true;
-      $("plots").hidden=false;
-      plot=window.renderSignalCharts(pack.charts[r.key],r,w);
+      const raw=pack.charts[r.key];
+      const bar=tools.dateRange($("detailRange"),earliest,data.date,render,
+        ()=>document.querySelector('#detail [data-period="10"]').click());
+      tools.sizeButton($("detailRange"),$("plots"));
+      function render(range){
+        const w=range?stats(r,raw,range):r.windows[state.years];
+        detailRange=range;
+        syncButtons();
+        plot?.destroy();plot=null;
+        $("numbers").hidden=$("plots").hidden=!w;
+        $("chartError").hidden=!!w;
+        if(!w){
+          bar.set(range.start,range.end);
+          $("chartError").textContent="区间内至少需要两个有效交易日。本信号可用区间为 "+r.windows[10].start+" — "+r.windows[10].end+"。";
+          return;
+        }
+        bar.set(range?.start??w.start,range?.end??w.end,range?"实际区间 "+w.start+" — "+w.end+(w.turn==null?" · 期初仓位不足，换手率留空":""):"");
+        displayMetrics(r,w);
+        $("dates").textContent=`${w.start} — ${w.end} · ${w.days} 个交易日`;
+        const flips=w.flips??r.flips;
+        $("flips").innerHTML="最近切换 "+(flips.length?flips.map(([d,up])=>`<span class="${up?"long":"short"}">${d} ${up?"转多":"转空"}${d<w.start?"（区间外）":""}</span>`).join(""):"暂无");
+        plot=window.renderSignalCharts(raw,r,w,a.name);
+      }
+      render(detailRange);
     }catch(err){
       if(ticket!==requestId)return;
       $("plots").hidden=true;
@@ -1543,6 +1983,8 @@ window.createCycleView = function(series, asOf) {
     }
   }
   function route(){
+    tableTicket++;
+    syncTableRange();
     const [id,key]=location.hash.slice(1).split("/");
     const a=assetOf(id),r=a&&(byKey(a,key)||a.rows[0]);
     const bubbles=id==="bubbles" && bubbleView;
@@ -1559,6 +2001,7 @@ window.createCycleView = function(series, asOf) {
       document.title="Macro Vector";
       if(!selection)scrollPos=0;
       plot?.destroy();plot=null;selection=null;
+      $("detailRange").replaceChildren();
       fromBubbles=!!bubbles;
       $("detail").hidden=true;$("overview").hidden=!!bubbles||cycles;
       if(cycles)showCycles();
